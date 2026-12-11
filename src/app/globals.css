@@ -1,0 +1,145 @@
+@import "@fontsource-variable/cairo";
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Cairo Variable", "Cairo", ui-sans-serif, system-ui, sans-serif;
+
+  --color-cream: #fff8ec;
+  --color-ink: #14231a;
+  --color-flame: #ffb703;
+
+  --color-brand-50: #fff4e8;
+  --color-brand-100: #ffe4c7;
+  --color-brand-200: #ffc78f;
+  --color-brand-300: #ffa352;
+  --color-brand-400: #ff8224;
+  --color-brand-500: #f26522;
+  --color-brand-600: #d94f0e;
+  --color-brand-700: #b33c0c;
+  --color-brand-800: #8f3010;
+  --color-brand-900: #742911;
+  --color-brand-950: #401205;
+
+  --color-forest-50: #eef7f1;
+  --color-forest-100: #d8ecdf;
+  --color-forest-200: #b3d9c1;
+  --color-forest-300: #7fbd98;
+  --color-forest-400: #4a9b70;
+  --color-forest-500: #2a7d53;
+  --color-forest-600: #1b6542;
+  --color-forest-700: #135136;
+  --color-forest-800: #0d3f2b;
+  --color-forest-900: #0a3323;
+  --color-forest-950: #052e1f;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--color-cream);
+    color: var(--color-forest-950);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-brand-200);
+    color: var(--color-forest-950);
+  }
+
+  :focus-visible {
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .container-page {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .container-page {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .container-page {
+      padding-inline: 2rem;
+    }
+  }
+
+  .brand-pattern {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .brand-pattern::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.55;
+    background-image:
+      radial-gradient(
+        circle at 20% 25%,
+        rgba(255, 255, 255, 0.14) 0 1.5px,
+        transparent 2px
+      ),
+      linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.06) 25%,
+        transparent 25%,
+        transparent 50%,
+        rgba(255, 255, 255, 0.06) 50%,
+        rgba(255, 255, 255, 0.06) 75%,
+        transparent 75%
+      );
+    background-size: 26px 26px, 52px 52px;
+  }
+
+  .brand-pattern > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .hide-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .checker-cream {
+    background-image:
+      linear-gradient(45deg, rgba(11, 61, 40, 0.035) 25%, transparent 25%),
+      linear-gradient(-45deg, rgba(11, 61, 40, 0.035) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, rgba(11, 61, 40, 0.035) 75%),
+      linear-gradient(-45deg, transparent 75%, rgba(11, 61, 40, 0.035) 75%);
+    background-size: 28px 28px;
+    background-position: 0 0, 0 14px, 14px -14px, -14px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
