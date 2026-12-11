@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "check": "npm run lint && npm run typecheck && npm run test",
     "db:verify": "tsx scripts/verify-database.ts",
-    "seed:generate": "tsx scripts/generate-seed.ts"
+    "seed:generate": "tsx scripts/generate-seed.ts",
+    "repair:generate": "tsx scripts/generate-catalog-repair.ts"
   },
   "dependencies": {
     "@fontsource-variable/cairo": "5.3.1",

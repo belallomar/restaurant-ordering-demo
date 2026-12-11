@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { loadEnvFiles } from "./load-env";
 import { categories, products } from "../src/lib/catalog/data";
+import { hasArabicText, hasMojibakeText } from "./sql-encoding";
 
 loadEnvFiles();
 
@@ -87,6 +88,74 @@ async function main() {
     detail: variantResult.error
       ? variantResult.error.message
       : `${variantResult.count ?? 0} rows / expected at least ${expectedVariantCount}`,
+  });
+
+  const [categoryTextResult, productTextResult, variantTextResult] =
+    await Promise.all([
+      supabase.from("categories").select("slug, name, description"),
+      supabase.from("products").select("slug, name, description"),
+      supabase.from("product_variants").select("slug, name"),
+    ]);
+
+  const textProblems: string[] = [];
+
+  function inspectTextRows(
+    label: string,
+    rows: Array<Record<string, unknown>> | null,
+    fields: string[],
+  ) {
+    for (const row of rows ?? []) {
+      const slug = typeof row.slug === "string" ? row.slug : "unknown";
+      for (const field of fields) {
+        const value = row[field];
+        if (typeof value !== "string") {
+          textProblems.push(`${label} ${slug}.${field} is missing`);
+          continue;
+        }
+        if (!hasArabicText(value)) {
+          textProblems.push(`${label} ${slug}.${field} has no Arabic text`);
+        }
+        if (hasMojibakeText(value)) {
+          textProblems.push(
+            `${label} ${slug}.${field} contains mojibake or replacement characters`,
+          );
+        }
+      }
+    }
+  }
+
+  if (!categoryTextResult.error) {
+    inspectTextRows("category", categoryTextResult.data, [
+      "name",
+      "description",
+    ]);
+  }
+  if (!productTextResult.error) {
+    inspectTextRows("product", productTextResult.data, [
+      "name",
+      "description",
+    ]);
+  }
+  if (!variantTextResult.error) {
+    inspectTextRows("variant", variantTextResult.data, ["name"]);
+  }
+
+  const textQueryError =
+    categoryTextResult.error?.message ??
+    productTextResult.error?.message ??
+    variantTextResult.error?.message ??
+    null;
+
+  checks.push({
+    label: "Catalog Arabic text encoding",
+    ok: !textQueryError && textProblems.length === 0,
+    detail: textQueryError
+      ? textQueryError
+      : `${categoryTextResult.data?.length ?? 0} categories, ${productTextResult.data?.length ?? 0} products, ${variantTextResult.data?.length ?? 0} variants checked; ${textProblems.length} encoding problem(s)${
+          textProblems.length > 0
+            ? `: ${textProblems.slice(0, 3).join("; ")}`
+            : ""
+        }`,
   });
 
   const isAdminResult = await supabase.rpc("is_admin");
