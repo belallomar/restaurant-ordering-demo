@@ -82,9 +82,23 @@ The role trigger blocks self-promotion from the app; this direct SQL change runs
    | `NEXT_PUBLIC_SITE_URL` | `https://your-domain.example` |
 
 4. Build command: `npm run build`. Output: Next.js default. Node 22.
-5. Deploy.
-6. Add the production domain in Vercel and update Supabase Auth URLs to match.
-7. Confirm `NEXT_PUBLIC_SITE_URL` matches the canonical domain; it feeds metadata, `robots.txt`, and `sitemap.xml`.
+5. Before deploying, run the local production smoke suite:
+
+   ```bash
+   npm run test:e2e
+   ```
+
+   See [Browser smoke tests](E2E.md) for prerequisites and options.
+6. Deploy.
+7. Add the production domain in Vercel and update Supabase Auth URLs to match.
+8. Confirm `NEXT_PUBLIC_SITE_URL` matches the canonical domain; it feeds metadata, `robots.txt`, and `sitemap.xml`.
+9. Run the deployed smoke suite after the new build is live:
+
+   ```bash
+   npm run test:e2e:deployed
+   ```
+
+   For a preview URL, use `npm run test:e2e -- --base-url <preview-url>`.
 
 Do not add `SUPABASE_SERVICE_ROLE_KEY` to Vercel. The app does not use it.
 
@@ -98,8 +112,11 @@ npm ci → lint → typecheck → test → build
 
 The build intentionally works without Supabase variables because the public catalog falls back to local data. Do not add repository secrets unless a future job truly needs them.
 
+Browser smoke tests are intentionally manual because they need Python Playwright and, for deployment checks, a live URL. Run them before and after deployment; see [Browser smoke tests](E2E.md).
+
 ## 6. Post-deploy checklist
 
+- [ ] `npm run test:e2e:deployed` reports 0 failures and 0 errors.
 - [ ] Home page loads the five venue photos and eleven menu pages.
 - [ ] `/menu` lists 10 categories and 68 products with Arabic prices and sizes.
 - [ ] `/menu/original` opens every supplied scan.

@@ -11,6 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "node scripts/run-e2e.mjs",
+    "test:e2e:deployed": "node scripts/run-e2e.mjs --base-url https://restaurant-ordering-demo-chi.vercel.app",
     "check": "npm run lint && npm run typecheck && npm run test",
     "db:verify": "tsx scripts/verify-database.ts",
     "seed:generate": "tsx scripts/generate-seed.ts",

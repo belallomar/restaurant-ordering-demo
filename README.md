@@ -45,7 +45,7 @@ An Arabic-first, RTL restaurant ordering experience for **مطعم مسلم (Mou
 | UI | React 19, Tailwind CSS 4, Cairo variable font, Lucide icons |
 | Data | Supabase Postgres + Auth + RLS |
 | Validation | Zod 4 + Postgres constraints/functions |
-| Tests | Vitest 5 |
+| Tests | Vitest 5 + Python Playwright smoke suite |
 | CI | GitHub Actions |
 | Hosting | Vercel-compatible |
 
@@ -148,9 +148,27 @@ See `.env.example`. No real secrets belong in the repository.
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript without emitting |
 | `npm run test` | Vitest suite |
+| `npm run test:e2e` | Build, serve locally, and run the read-only browser smoke suite |
+| `npm run test:e2e:deployed` | Run the smoke suite against the public Vercel deployment |
 | `npm run check` | Lint + typecheck + tests |
 | `npm run seed:generate` | Regenerate `supabase/seed.sql` from the typed catalog |
 | `npm run db:verify` | Verify live schema/seed access with the public key |
+
+## Browser smoke tests
+
+`e2e/smoke.py` is a read-only Python Playwright suite covering the homepage,
+menu, product details, cart, Arabic/RTL rendering, navigation, critical routes,
+and broken internal links. It never authenticates, places an order, or writes to
+Supabase. Failed tests save a screenshot, console errors, and an HTML snapshot
+under the gitignored `e2e/artifacts/` directory.
+
+```bash
+npm run test:e2e              # build + local production server + tests
+npm run test:e2e:deployed     # current public Vercel deployment
+```
+
+See [Browser smoke tests](docs/E2E.md) for prerequisites, options, failure
+artifacts, and the before/after deployment checklist.
 
 ## Money model
 
@@ -182,6 +200,7 @@ Some printed menu rows were obscured or unreadable; those rows were intentionall
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Deployment](docs/DEPLOYMENT.md)
+- [Browser smoke tests](docs/E2E.md)
 - [Implementation plan](docs/PLAN.md)
 
 ## CI
@@ -191,6 +210,9 @@ Some printed menu rows were obscured or unreadable; those rows were intentionall
 ```text
 npm ci → lint → typecheck → test → build
 ```
+
+The browser smoke suite is run manually before and after deployments; see
+[Browser smoke tests](docs/E2E.md).
 
 ## Known limitations
 

@@ -3,6 +3,7 @@ node_modules/
 out/
 .vercel/
 coverage/
+e2e/artifacts/
 *.tsbuildinfo
 
 .env
@@ -16,3 +17,5 @@ coverage/
 opencode.jsonc
 Thumbs.db
 *.log
+__pycache__/
+*.pyc
