@@ -84,6 +84,8 @@ export async function POST(request: Request) {
     return jsonError("تعذر إنشاء الطلب. حاول مرة أخرى.", 500);
   }
 
+  // The order is saved immediately and appears in the staff dashboard.
+  // Customers pay cash on delivery or pickup; no online payment is taken.
   return jsonOk(
     {
       order: {
@@ -92,9 +94,6 @@ export async function POST(request: Request) {
         subtotal: order.subtotal,
         deliveryFee: order.deliveryFee,
         total: order.total,
-        // The order starts unpaid; the customer transfers via InstaPay and
-        // staff confirm the payment manually in the admin dashboard.
-        paymentStatus: "unpaid",
       },
     },
     201,

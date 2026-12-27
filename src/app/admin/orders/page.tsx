@@ -6,8 +6,6 @@ import { cn } from "@/lib/cn";
 import { formatDate, formatMoney } from "@/lib/money";
 import { getAdminOrders } from "@/lib/orders/server";
 import {
-  getPaymentStatusClass,
-  getPaymentStatusLabel,
   isOrderStatus,
   ORDER_STATUSES,
   ORDER_STATUS_LABELS,
@@ -51,8 +49,7 @@ export default async function AdminOrdersPage({
           </p>
           <h1 className="mt-2 text-3xl font-black text-forest-950">الطلبات</h1>
           <p className="mt-1 text-sm text-forest-900/50">
-            الطلبات الجديدة بتظهر هنا فورًا بحالة الدفع. راجع تحويلات InstaPay
-            اليدوية، أكّد أو ارفض الدفع، وبعدها تابع حالة الطلب.
+            تابع الطلبات، غيّر حالتها، وافتح تفاصيل كل طلب.
           </p>
         </div>
         <Link href="/admin" className={buttonSecondary}>
@@ -152,8 +149,7 @@ export default async function AdminOrdersPage({
               مفيش طلبات مطابقة
             </p>
             <p className="mt-1 text-sm text-forest-900/50">
-              جرّب تغيير الحالة أو كلمة البحث. الطلبات الجديدة بتظهر هنا حتى
-              قبل تأكيد الدفع.
+              جرّب تغيير الحالة أو كلمة البحث.
             </p>
           </div>
         ) : (
@@ -165,7 +161,6 @@ export default async function AdminOrdersPage({
                   <th className="px-5 py-3">العميل</th>
                   <th className="px-5 py-3">النوع</th>
                   <th className="px-5 py-3">الحالة</th>
-                  <th className="px-5 py-3">الدفع</th>
                   <th className="px-5 py-3">الإجمالي</th>
                   <th className="px-5 py-3">
                     <span className="sr-only">فتح</span>
@@ -202,13 +197,6 @@ export default async function AdminOrdersPage({
                     </td>
                     <td className="px-5 py-4">
                       <OrderStatusBadge status={order.status} />
-                    </td>
-                    <td className="px-5 py-4 text-xs font-bold text-forest-900/60">
-                      <span
-                        className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-[0.65rem] font-black ${getPaymentStatusClass(order.payment_status)}`}
-                      >
-                        {getPaymentStatusLabel(order.payment_status)}
-                      </span>
                     </td>
                     <td className="px-5 py-4 font-black text-forest-950">
                       {formatMoney(order.total)}

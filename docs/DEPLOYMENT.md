@@ -124,12 +124,10 @@ Browser smoke tests are intentionally manual because they need Python Playwright
 - [ ] Checkout requires login and rejects an empty cart.
 - [ ] Delivery adds 15 EGP below 250 EGP; pickup and orders ≥ 250 EGP are free.
 - [ ] Order appears in `/account/orders` and the timeline renders.
-- [ ] New orders are created as `unpaid` and show the InstaPay handle and exact total to the customer.
-- [ ] Customer can submit sender name + transfer reference and sees `payment_review`.
-- [ ] Staff can approve/reject a transfer in `/admin/orders/[id]`; rejection requires a reason.
-- [ ] Orders cannot move to preparing/completed before payment is confirmed.
+- [ ] Checkout makes clear that payment is cash on delivery or pickup; no online payment fields exist.
+- [ ] Placing an order saves it immediately and it appears in `/admin/orders` as `pending`.
 - [ ] Admin can create/edit a product and see it on the public menu.
-- [ ] Admin can change an order status after payment confirmation and the customer sees it.
+- [ ] Admin can change an order status and the customer sees it.
 - [ ] Anonymous users cannot read orders or write menu data.
 - [ ] Non-admin users are denied `/admin`.
 - [ ] No service-role key exists in client bundles or environment variables.
@@ -139,30 +137,17 @@ Browser smoke tests are intentionally manual because they need Python Playwright
 ## 7. Rollback
 
 - Vercel: promote the previous deployment.
-- Database: back up the Supabase project before applying migrations. The manual-payment migration intentionally drops the old demo `payments` table and `confirm_mock_payment()` function, and normalises legacy demo payment statuses to `unpaid`. To roll back a specific data change, restore from a Supabase backup or apply a targeted SQL correction. Test destructive SQL on a staging project first.
+- Database: the cash-only migration intentionally drops the old demo `payments` table and `confirm_mock_payment()` function and removes payment columns from `orders`. Back up the Supabase project before applying it, and test destructive SQL on a staging project first. To roll back a specific data change, restore from a Supabase backup or apply a targeted SQL correction.
 
-## 8. Moving to automatic payment verification later
+## 8. Payments
 
-The current flow is manual: customers transfer via InstaPay, submit a reference, and staff confirm or reject after checking the restaurant account. It is not connected to an InstaPay API and cannot auto-verify or auto-refund.
+Orders are paid **in cash** on delivery or pickup. There is no online payment gateway, InstaPay integration, payment status, or refund flow. Checkout saves the order directly to the staff dashboard.
 
-Before replacing it with automatic verification through a licensed PSP/bank:
-
-1. Complete merchant/PSP onboarding, KYC, and settlement/refund terms.
-2. Add server-side credentials as non-public Vercel secrets; never put them in `NEXT_PUBLIC_*` variables.
-3. Create provider-issued payment intents/QRs and a redirect or in-app payment flow.
-4. Verify webhook signatures server-side before marking an order paid.
-5. Make confirmation idempotent using the provider reference.
-6. Reconcile captured amounts against `orders.total`.
-7. Handle failures, expired sessions, refunds, and chargebacks.
-8. Record immutable payment events and audit logs.
-9. Add rate limiting, monitoring, and alerts.
-10. Only then remove the manual-review messaging and UI.
-
-Until that work is complete, keep manual confirmation and the clear “تأكيد يدوي” labels.
+If an online payment provider is added later, treat it as a new feature: add server-side credentials as non-public Vercel secrets, create provider-issued payment intents, verify webhook signatures on the server, make confirmation idempotent, reconcile amounts against `orders.total`, handle refunds/chargebacks, and add audit logging and monitoring.
 
 ## 9. Secrets hygiene
 
 - `.env.local` is gitignored; only `.env.example` is committed.
-- Never paste service-role keys, database passwords, or provider secrets into issues, screenshots, or chat.
+- Never paste service-role keys or database passwords into issues, screenshots, or chat.
 - If a secret is exposed, rotate it immediately in Supabase/Vercel.
 - The public key is safe to expose; authorization is enforced by RLS and database functions.

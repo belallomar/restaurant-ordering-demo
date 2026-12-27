@@ -94,7 +94,7 @@ export default async function HomePage() {
                   className="size-5 shrink-0 text-brand-400"
                   aria-hidden="true"
                 />
-                تحويل InstaPay يدوي
+                الدفع كاش عند الاستلام
               </li>
             </ul>
           </div>
@@ -282,7 +282,7 @@ export default async function HomePage() {
                 {
                   icon: ShieldCheck,
                   title: "طلب واضح",
-                  text: "الأسعار والأحجام ظاهرة قبل الدفع.",
+                  text: "الأسعار والأحجام ظاهرة قبل تأكيد الطلب.",
                 },
               ].map((item) => (
                 <div
@@ -431,9 +431,8 @@ export default async function HomePage() {
                 سيبك من الحيرة... اطلب من مسلم.
               </h2>
               <p className="mt-3 text-sm leading-7 text-white/75">
-                سجّل دخولك، راجع السلة، واختار توصيل أو استلام. الدفع عبر
-                تحويل InstaPay يدوي، وفريق المطعم بيأكد استلام التحويل بعد
-                المراجعة.
+                سجّل دخولك، راجع السلة، واختار توصيل أو استلام. الطلب يوصل
+                لفريق المطعم فورًا والدفع كاش عند الاستلام أو التوصيل.
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row">

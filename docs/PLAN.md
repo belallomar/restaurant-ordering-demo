@@ -17,9 +17,9 @@
 - Public menu data can fall back to the local catalog if Supabase is not configured, so the UI can be reviewed without secrets.
 - Authenticated checkout writes orders through a `SECURITY DEFINER` Postgres function that re-prices every item server-side. Client totals are never trusted.
 - Address, phone, quantity, and item validation runs in both Zod and Postgres.
-- Row Level Security protects profiles, orders, order items, manual payment submissions, catalogue writes, and admin data.
+- Row Level Security protects profiles, orders, order items, catalogue writes, and admin data.
 - Role changes are blocked by a database trigger so users cannot promote themselves.
-- Payment is a manual InstaPay transfer: customers submit transfer details and staff approve or reject them. No automatic verification or refunds are claimed.
+- Orders are saved directly and sent to the staff dashboard. Customers pay cash on delivery or pickup; there is no online payment method.
 - The site never uses the service-role key at runtime.
 - Product cards use the restaurant's actual visual identity; supplied menu pages are used as category artwork and in the original-menu gallery. No stock imagery is used.
 
@@ -28,7 +28,7 @@
 1. Scaffold application, design tokens, fonts, assets, and shared components.
 2. Build public site: home, menu explorer, product details, about, contact, cart.
 3. Add Supabase schema, RLS, functions, triggers, seed data, and types.
-4. Add auth, checkout, manual InstaPay payment flow, order history, and account pages.
+4. Add auth, checkout, cash-on-delivery/pickup ordering, order history, and account pages.
 5. Add admin dashboard with catalogue, category, and order management.
 6. Add secure API route handlers and automated tests.
 7. Prepare documentation, `.env.example`, CI, and Vercel deployment notes.

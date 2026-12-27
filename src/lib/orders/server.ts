@@ -2,17 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { OrderRow, OrderWithItems } from "./types";
 
 const ORDER_COLUMNS =
-  "id, order_number, user_id, status, order_type, subtotal, delivery_fee, total, payment_status, payment_method, payment_review_note, customer_name, phone, address, notes, created_at, updated_at";
-
-const ORDER_DETAIL_COLUMNS = `${ORDER_COLUMNS}, order_items(*), manual_payment_submissions(id, order_id, user_id, sender_name, reference, customer_note, status, review_note, reviewed_by, reviewed_at, created_at)`;
-
-function normalizeOrder(data: unknown): OrderWithItems {
-  const order = data as OrderWithItems;
-  order.manual_payment_submissions = [...(order.manual_payment_submissions ?? [])].sort(
-    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
-  );
-  return order;
-}
+  "id, order_number, user_id, status, order_type, subtotal, delivery_fee, total, customer_name, phone, address, notes, created_at, updated_at";
 
 export async function getMyOrders(
   userId: string,
@@ -41,13 +31,13 @@ export async function getMyOrder(
     const supabase = await createClient();
     const { data, error } = await supabase
       .from("orders")
-      .select(ORDER_DETAIL_COLUMNS)
+      .select(`${ORDER_COLUMNS}, order_items(*)`)
       .eq("id", orderId)
       .eq("user_id", userId)
       .maybeSingle();
 
     if (error || !data) return null;
-    return normalizeOrder(data);
+    return data as unknown as OrderWithItems;
   } catch {
     return null;
   }
@@ -79,12 +69,12 @@ export async function getAdminOrder(
     const supabase = await createClient();
     const { data, error } = await supabase
       .from("orders")
-      .select(ORDER_DETAIL_COLUMNS)
+      .select(`${ORDER_COLUMNS}, order_items(*)`)
       .eq("id", orderId)
       .maybeSingle();
 
     if (error || !data) return null;
-    return normalizeOrder(data);
+    return data as unknown as OrderWithItems;
   } catch {
     return null;
   }

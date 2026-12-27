@@ -37,7 +37,7 @@ const values = [
   {
     icon: ShieldCheck,
     title: "طلب واضح",
-    text: "سعر كل حجم ظاهر، والدفع عبر تحويل InstaPay يدوي بتأكيد من فريق المطعم بعد المراجعة.",
+    text: "سعر كل حجم ظاهر، والدفع كاش عند الاستلام أو التوصيل.",
   },
 ];
 
@@ -253,8 +253,8 @@ export default function AboutPage() {
             جاهز تجرب؟
           </h2>
           <p className="max-w-xl text-sm leading-7 text-forest-900/55">
-            اختار من المنيو، أكّد طلبك، وتابعه من حسابك. الدفع عبر تحويل
-            InstaPay يدوي وبيتأكد بعد مراجعة المطعم.
+            اختار من المنيو، أكّد طلبك، وتابعه من حسابك. الدفع كاش عند
+            الاستلام أو التوصيل.
           </p>
           <Link href="/menu" className={buttonPrimary}>
             اطلب دلوقتي

@@ -144,7 +144,7 @@ export async function getAdminDashboard(): Promise<{
   try {
     const supabase = await createClient();
     const orderColumns =
-      "id, order_number, user_id, status, order_type, subtotal, delivery_fee, total, payment_status, customer_name, phone, address, notes, created_at, updated_at";
+      "id, order_number, user_id, status, order_type, subtotal, delivery_fee, total, customer_name, phone, address, notes, created_at, updated_at";
 
     const [
       orderCount,
@@ -174,7 +174,6 @@ export async function getAdminDashboard(): Promise<{
       supabase
         .from("orders")
         .select("total")
-        .eq("payment_status", "paid")
         .neq("status", "cancelled"),
       supabase
         .from("products")

@@ -3,10 +3,11 @@
 import {
   AlertCircle,
   ArrowLeft,
+  Banknote,
+  CheckCircle2,
   Loader2,
   LockKeyhole,
   ShoppingBag,
-  Smartphone,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -26,7 +27,6 @@ import {
   ORDER_TYPES,
   type OrderType,
 } from "@/lib/order-config";
-import { INSTAPAY_HANDLE } from "@/lib/payments/manual";
 
 type CheckoutFormProps = {
   defaultName: string;
@@ -92,7 +92,7 @@ export function CheckoutForm({
       const data = (await response.json()) as OrderResponse;
 
       if (!response.ok || !data.order) {
-        setError(data.error ?? "تعذر تسجيل الطلب. حاول مرة أخرى.");
+        setError(data.error ?? "تعذر تأكيد الطلب. حاول مرة أخرى.");
         return;
       }
 
@@ -296,43 +296,29 @@ export function CheckoutForm({
               ٣
             </span>
             <h2 className="text-lg font-black text-forest-950">
-              الدفع عبر InstaPay (تحويل يدوي)
+              الدفع كاش
             </h2>
           </div>
 
-          <div className="mt-4 rounded-2xl border border-forest-900/10 bg-cream p-4">
-            <p className="text-xs font-bold text-forest-900/50">
-              حوّل المبلغ بالظبط إلى حساب InstaPay
-            </p>
-            <p
-              className="mt-1 select-all font-mono text-base font-black text-forest-950"
-              dir="ltr"
-            >
-              {INSTAPAY_HANDLE}
-            </p>
-          </div>
-
-          <div className="mt-3 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
-            <Smartphone
-              className="mt-0.5 size-5 shrink-0 text-amber-600"
+          <div className="mt-4 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+            <Banknote
+              className="mt-0.5 size-5 shrink-0 text-emerald-600"
               aria-hidden="true"
             />
             <div>
-              <p className="text-sm font-black text-amber-950">
-                التحويل بيتم من تطبيق InstaPay والتأكيد من المطعم يدويًا
+              <p className="text-sm font-black text-emerald-900">
+                الدفع كاش — مفيش دفع أونلاين
               </p>
-              <p className="mt-1 text-xs leading-6 text-amber-900/75">
-                أكّد الطلب الأول، وبعدها هتظهرلك صفحة فيها المبلغ المطلوب ورقم
-                الطلب وحساب InstaPay تاني. حوّل المبلغ، وبعدين ابعت اسم
-                المُحوِّل ومرجع العملية عشان فريق المطعم يراجع التحويل ويأكد
-                الطلب. مفيش تأكيد أو استرداد تلقائي.
+              <p className="mt-1 text-xs leading-6 text-emerald-800/75">
+                الطلب هيتسجل ويظهر فورًا لفريق المطعم في لوحة الطلبات.
+                هتدفع كاش عند استلام الطلب من الفرع أو عند التوصيل.
               </p>
             </div>
           </div>
 
           <p className="mt-3 flex items-center gap-1.5 text-[0.68rem] text-forest-900/40">
             <LockKeyhole className="size-3.5" aria-hidden="true" />
-            الطلب محمي بتسجيل الدخول، والسعر النهائي بيتحسب على السيرفر.
+            الطلب محمي بتسجيل الدخول وإعادة حساب الأسعار على السيرفر.
           </p>
         </section>
       </div>
@@ -393,9 +379,9 @@ export function CheckoutForm({
             {loading ? (
               <Loader2 className="size-5 animate-spin" aria-hidden="true" />
             ) : (
-              <Smartphone className="size-5" aria-hidden="true" />
+              <CheckCircle2 className="size-5" aria-hidden="true" />
             )}
-            {loading ? "جاري تسجيل الطلب..." : "تأكيد الطلب والمتابعة للدفع"}
+            {loading ? "جاري تأكيد الطلب..." : "تأكيد الطلب"}
           </button>
 
           <Link
@@ -406,9 +392,8 @@ export function CheckoutForm({
           </Link>
 
           <p className="mt-4 text-center text-[0.65rem] leading-5 text-forest-900/40">
-            الإجمالي النهائي يتحسب على السيرفر من أسعار المنيو ومنطق التوصيل
-            المعتمد. الطلب هيتسجل بحالة «بانتظار الدفع» لحد ما المطعم يراجع
-            التحويل ويأكده.
+            الإجمالي النهائي يتحسب على السيرفر من أسعار المنيو ومنطق
+            التوصيل المعتمد. الدفع كاش عند الاستلام أو التوصيل.
           </p>
         </div>
       </aside>

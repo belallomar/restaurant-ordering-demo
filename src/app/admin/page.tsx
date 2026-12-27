@@ -15,10 +15,6 @@ import { OrderStatusBadge } from "@/components/orders/order-status-badge";
 import { buttonPrimary, buttonSecondary } from "@/components/ui/styles";
 import { getAdminDashboard } from "@/lib/admin/queries";
 import { formatDate, formatMoney } from "@/lib/money";
-import {
-  getPaymentStatusClass,
-  getPaymentStatusLabel,
-} from "@/lib/order-config";
 
 export const metadata = { title: "نظرة عامة" };
 
@@ -149,19 +145,18 @@ export default async function AdminDashboardPage() {
                 لسه مفيش طلبات
               </p>
               <p className="mt-1 text-xs text-forest-900/50">
-                أول طلب جديد من الموقع هيظهر هنا فورًا.
+                أول طلب من الموقع هيظهر هنا فورًا.
               </p>
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[48rem] text-sm">
+              <table className="w-full min-w-[40rem] text-sm">
                 <thead>
                   <tr className="border-b border-forest-900/10 text-right text-[0.68rem] font-black uppercase tracking-wide text-forest-900/40">
                     <th className="px-5 py-3">الطلب</th>
                     <th className="px-5 py-3">العميل</th>
                     <th className="px-5 py-3">النوع</th>
                     <th className="px-5 py-3">الحالة</th>
-                    <th className="px-5 py-3">الدفع</th>
                     <th className="px-5 py-3">الإجمالي</th>
                   </tr>
                 </thead>
@@ -198,13 +193,6 @@ export default async function AdminDashboardPage() {
                       <td className="px-5 py-4">
                         <OrderStatusBadge status={order.status} />
                       </td>
-                      <td className="px-5 py-4">
-                        <span
-                          className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-[0.65rem] font-black ${getPaymentStatusClass(order.payment_status)}`}
-                        >
-                          {getPaymentStatusLabel(order.payment_status)}
-                        </span>
-                      </td>
                       <td className="px-5 py-4 font-black text-forest-950">
                         {formatMoney(order.total)}
                       </td>
@@ -220,14 +208,13 @@ export default async function AdminDashboardPage() {
           <section className="brand-pattern overflow-hidden rounded-[1.75rem] bg-forest-950 p-5 text-white">
             <Banknote className="size-6 text-flame" aria-hidden="true" />
             <p className="mt-4 text-xs font-bold text-white/55">
-              إجمالي المدفوعات المؤكدة يدويًا
+              إجمالي قيمة الطلبات غير الملغاة
             </p>
             <p className="mt-1 text-3xl font-black">
               {formatMoney(data.revenue)}
             </p>
             <p className="mt-3 text-[0.68rem] leading-5 text-white/45">
-              بيشمل الطلبات اللي فريق المطعم أكد استلام تحويل InstaPay بتاعها
-              فقط. الطلبات غير المدفوعة أو المرفوضة أو المستردة مش محسوبة.
+              الدفع كاش عند الاستلام من الفرع أو عند التوصيل.
             </p>
           </section>
 

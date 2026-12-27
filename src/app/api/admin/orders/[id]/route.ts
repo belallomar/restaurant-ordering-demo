@@ -4,31 +4,6 @@ import { orderStatusSchema } from "@/lib/validation";
 
 const idSchema = z.uuid();
 
-function mapStatusError(message: string): { message: string; status: number } {
-  if (message.includes("ADMIN_REQUIRED")) {
-    return { message: "هذا الإجراء للمشرفين فقط.", status: 403 };
-  }
-  if (message.includes("ORDER_NOT_FOUND")) {
-    return { message: "الطلب غير موجود.", status: 404 };
-  }
-  if (message.includes("PAYMENT_NOT_CONFIRMED")) {
-    return {
-      message: "أكد استلام التحويل الأول قبل بدء تجهيز الطلب.",
-      status: 409,
-    };
-  }
-  if (message.includes("PAYMENT_REFUNDED")) {
-    return {
-      message: "تم رد مبلغ الطلب؛ مش ممكن تغيير الحالة إلا للإلغاء.",
-      status: 409,
-    };
-  }
-  if (message.includes("INVALID_ORDER_STATUS")) {
-    return { message: "حالة الطلب غير صالحة.", status: 400 };
-  }
-  return { message: "تعذر تحديث حالة الطلب. حاول مرة أخرى.", status: 400 };
-}
-
 export async function PATCH(
   request: Request,
   context: { params: Promise<{ id: string }> },
@@ -56,20 +31,19 @@ export async function PATCH(
     );
   }
 
-  const { data, error } = await auth.supabase.rpc("admin_update_order_status", {
-    p_order_id: id,
-    p_status: parsed.data.status,
-  });
+  const { data, error } = await auth.supabase
+    .from("orders")
+    .update({ status: parsed.data.status })
+    .eq("id", id)
+    .select("id, status")
+    .maybeSingle();
 
   if (error) {
-    const mapped = mapStatusError(error.message);
-    return jsonError(mapped.message, mapped.status);
+    return jsonError("تعذر تحديث حالة الطلب. حاول مرة أخرى.", 400);
+  }
+  if (!data) {
+    return jsonError("الطلب غير موجود.", 404);
   }
 
-  const result = data as { orderId?: string; status?: string } | null;
-  if (!result?.status) {
-    return jsonError("تعذر تحديث حالة الطلب. حاول مرة أخرى.", 500);
-  }
-
-  return jsonOk({ order: { id, status: result.status } });
+  return jsonOk({ order: { id, status: parsed.data.status } });
 }

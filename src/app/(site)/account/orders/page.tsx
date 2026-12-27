@@ -7,10 +7,6 @@ import { SetupNotice } from "@/components/setup-notice";
 import { buttonPrimary } from "@/components/ui/styles";
 import { getAuthContext } from "@/lib/auth";
 import { formatDate, formatMoney } from "@/lib/money";
-import {
-  getPaymentStatusClass,
-  getPaymentStatusLabel,
-} from "@/lib/order-config";
 import { getMyOrders } from "@/lib/orders/server";
 
 export const metadata: Metadata = {
@@ -94,11 +90,9 @@ export default async function MyOrdersPage() {
                       ? "توصيل"
                       : "استلام من الفرع"}
                   </p>
-                  <span
-                    className={`mt-2 inline-flex rounded-full px-2.5 py-1 text-[0.65rem] font-black ${getPaymentStatusClass(order.payment_status)}`}
-                  >
-                    {getPaymentStatusLabel(order.payment_status)}
-                  </span>
+                  <p className="mt-1 text-xs text-forest-900/45">
+                    الدفع كاش عند الاستلام أو التوصيل
+                  </p>
                 </div>
                 <div className="flex items-center gap-4">
                   <OrderStatusBadge status={order.status} />

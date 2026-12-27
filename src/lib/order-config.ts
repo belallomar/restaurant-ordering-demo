@@ -62,29 +62,3 @@ export const ORDER_STATUS_STYLES: Record<OrderStatus, string> = {
 export function isOrderStatus(value: string): value is OrderStatus {
   return (ORDER_STATUSES as readonly string[]).includes(value);
 }
-
-export const PAYMENT_METHOD_LABEL = "InstaPay — تحويل يدوي";
-
-export const PAYMENT_STATUS_LABELS: Record<string, string> = {
-  unpaid: "بانتظار الدفع",
-  payment_review: "قيد مراجعة التحويل",
-  paid: "تم تأكيد الدفع",
-  rejected: "التحويل مرفوض",
-  refunded: "تم رد المبلغ",
-};
-
-export const PAYMENT_STATUS_STYLES: Record<string, string> = {
-  unpaid: "bg-amber-50 text-amber-800",
-  payment_review: "bg-sky-50 text-sky-800",
-  paid: "bg-emerald-50 text-emerald-800",
-  rejected: "bg-red-50 text-red-800",
-  refunded: "bg-stone-100 text-stone-700",
-};
-
-export function getPaymentStatusLabel(status: string): string {
-  return PAYMENT_STATUS_LABELS[status] ?? status;
-}
-
-export function getPaymentStatusClass(status: string): string {
-  return PAYMENT_STATUS_STYLES[status] ?? "bg-cream text-forest-900/60";
-}

@@ -13,29 +13,17 @@ import {
 type OrderStatusFormProps = {
   orderId: string;
   currentStatus: string;
-  paymentStatus: string;
 };
 
 export function OrderStatusForm({
   orderId,
   currentStatus,
-  paymentStatus,
 }: OrderStatusFormProps) {
   const router = useRouter();
-  const allowedStatuses: readonly OrderStatus[] =
-    paymentStatus === "paid"
-      ? ORDER_STATUSES
-      : paymentStatus === "refunded"
-        ? ["cancelled"]
-        : ["pending", "cancelled"];
-  const currentAllowed = allowedStatuses.includes(currentStatus as OrderStatus);
-  const currentKnown = ORDER_STATUSES.includes(currentStatus as OrderStatus);
   const [status, setStatus] = useState<string>(currentStatus);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-
-  const paymentBlocksProgress = paymentStatus !== "paid";
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -80,25 +68,12 @@ export function OrderStatusForm({
           }}
           className="w-full rounded-2xl border border-forest-900/15 bg-white px-4 py-3 text-sm font-bold text-forest-950 shadow-sm outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15"
         >
-          {!currentAllowed && currentKnown && (
-            <option value={currentStatus} disabled>
-              {ORDER_STATUS_LABELS[currentStatus as OrderStatus]} (الحالة
-              الحالية)
-            </option>
-          )}
-          {allowedStatuses.map((item) => (
+          {ORDER_STATUSES.map((item) => (
             <option key={item} value={item}>
-              {ORDER_STATUS_LABELS[item]}
+              {ORDER_STATUS_LABELS[item as OrderStatus]}
             </option>
           ))}
         </select>
-        {paymentBlocksProgress && (
-          <p className="mt-2 text-[0.68rem] leading-5 text-forest-900/45">
-            {paymentStatus === "refunded"
-              ? "تم رد مبلغ الطلب، فمش متاح غير الإلغاء."
-              : "تأكيد استلام التحويل مطلوب قبل نقل الطلب لحالة التجهيز."}
-          </p>
-        )}
       </div>
 
       {error && (

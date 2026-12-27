@@ -162,8 +162,8 @@ py -3.12 e2e/smoke.py --base-url https://restaurant-ordering-demo-chi.vercel.app
 3. If a test fails, inspect the artifacts described below before retrying or
    rolling back.
 4. Finish the manual checks that this suite deliberately does not cover:
-   registration/login, checkout, order history, admin access, and payment
-   labels. The full list is in [`docs/DEPLOYMENT.md`](DEPLOYMENT.md#6-post-deploy-checklist).
+   registration/login, checkout, order history, admin access, and the cash
+   payment notice. The full list is in [`docs/DEPLOYMENT.md`](DEPLOYMENT.md#6-post-deploy-checklist).
 
 Record the tested deployment URL and commit SHA with the result.
 
@@ -193,7 +193,7 @@ during a failure. The whole `e2e/artifacts/` directory is gitignored.
   catalog. If the catalog changes intentionally, update
   `EXPECTED_CATEGORY_NAMES` and `EXPECTED_PRODUCT_COUNT` in `e2e/smoke.py`.
 - The suite is unauthenticated. It does not test accounts, checkout, order
-  placement, order history, admin screens, or payment providers.
+  placement, order history, or admin screens.
 - Link checking confirms same-origin URLs return a successful HTTP response.
   It excludes `/api/*` and `/auth/signout` and does not validate every URL
   fragment.
