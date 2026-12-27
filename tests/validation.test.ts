@@ -2,9 +2,13 @@ import { describe, expect, it } from "vitest";
 import {
   categoryInputSchema,
   checkoutSchema,
+  manualPaymentReviewSchema,
+  manualPaymentSubmissionSchema,
   orderStatusSchema,
   productInputSchema,
 } from "@/lib/validation";
+
+const submissionId = "00000000-0000-4000-8000-000000000123";
 
 const validCheckout = {
   items: [
@@ -93,6 +97,90 @@ describe("checkout validation", () => {
     expect(checkoutSchema.safeParse({ ...validCheckout, items }).success).toBe(
       false,
     );
+  });
+
+  it("creates an order without any payment gateway identifier", () => {
+    expect(checkoutSchema.safeParse(validCheckout).success).toBe(true);
+    expect(
+      checkoutSchema.safeParse({ ...validCheckout, paymentId: "not-a-uuid" })
+        .success,
+    ).toBe(true);
+  });
+});
+
+describe("manual InstaPay transfer validation", () => {
+  it("accepts sender name, transfer reference, and optional note", () => {
+    const result = manualPaymentSubmissionSchema.safeParse({
+      senderName: "  أحمد محمد  ",
+      reference: "  TRX-123456  ",
+      note: "تم التحويل من محفظة مختلفة",
+    });
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.senderName).toBe("أحمد محمد");
+      expect(result.data.reference).toBe("TRX-123456");
+    }
+  });
+
+  it("rejects short sender names and references", () => {
+    expect(
+      manualPaymentSubmissionSchema.safeParse({
+        senderName: "أ",
+        reference: "123456",
+      }).success,
+    ).toBe(false);
+    expect(
+      manualPaymentSubmissionSchema.safeParse({
+        senderName: "أحمد محمد",
+        reference: "123",
+      }).success,
+    ).toBe(false);
+    expect(
+      manualPaymentSubmissionSchema.safeParse({
+        senderName: "أحمد محمد",
+        reference: "123456",
+        note: "x".repeat(301),
+      }).success,
+    ).toBe(false);
+  });
+
+  it("requires a submission id and note to reject a transfer", () => {
+    expect(
+      manualPaymentReviewSchema.safeParse({
+        action: "reject",
+        submissionId,
+        note: "المرجع غير صحيح",
+      }).success,
+    ).toBe(true);
+    expect(
+      manualPaymentReviewSchema.safeParse({
+        action: "reject",
+        submissionId,
+        note: "لا",
+      }).success,
+    ).toBe(false);
+    expect(
+      manualPaymentReviewSchema.safeParse({
+        action: "reject",
+        note: "المرجع غير صحيح",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("requires a submission id to approve but not to record a refund", () => {
+    expect(
+      manualPaymentReviewSchema.safeParse({ action: "approve" }).success,
+    ).toBe(false);
+    expect(
+      manualPaymentReviewSchema.safeParse({ action: "approve", submissionId })
+        .success,
+    ).toBe(true);
+    expect(
+      manualPaymentReviewSchema.safeParse({
+        action: "refund",
+        note: "تم الرد يدويًا من InstaPay",
+      }).success,
+    ).toBe(true);
   });
 });
 

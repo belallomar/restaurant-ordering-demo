@@ -223,7 +223,7 @@ export default function CartPage() {
               </Link>
 
               <p className="mt-4 text-center text-[0.68rem] leading-5 text-forest-900/40">
-                الدفع تجريبي في هذه النسخة. لن يتم خصم أي مبلغ.
+                الدفع عبر تحويل InstaPay يدوي. الطلب بيتسجل فورًا، والتجهيز بيبدأ بعد ما المطعم يراجع التحويل ويأكده.
               </p>
             </div>
           </aside>

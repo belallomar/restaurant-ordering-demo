@@ -5,17 +5,16 @@
 ```text
 Browser (Arabic RTL, React 19)
         │
-        ├── Public menu ──────────────┐
-        │                             ▼
+        ├── Public menu
         ├── Auth / account ─────── Supabase Auth
-        │                             │
-        ├── Checkout ── POST /api/orders ──► place_order() ──► Postgres
-        │                                      │              (RLS + constraints)
-        │                                      ▼
-        │                             confirm_mock_payment()
+        ├── Checkout ── POST /api/orders ──► place_order() (unpaid order) ──► Postgres
+        │      │                                                               (RLS + constraints)
+        │      └── /account/orders/[id] ── POST /api/orders/[id]/payment
+        │                                      └──► submit_manual_payment()
         │
-        └── Admin UI ── /api/admin/* ──► RLS admin policies
-                                         + admin_save_product()
+        └── Admin UI ── /api/admin/orders/* ──► admin_review_manual_payment()
+                                              ──► admin_update_order_status()
+                   ── /api/admin/* ──► admin_save_product() + RLS admin policies
 ```
 
 - Next.js App Router renders the storefront and dashboard.
@@ -35,23 +34,25 @@ Browser (Arabic RTL, React 19)
 | `/about` | Venue photos and experience | Public |
 | `/cart` | Local cart review | Public |
 | `/login`, `/register` | Supabase Auth | Guests |
-| `/checkout` | Delivery/pickup details and mock payment | Signed-in |
+| `/checkout` | Delivery/pickup details and InstaPay manual instructions | Signed-in |
 | `/account` | Profile and recent orders | Signed-in |
-| `/account/orders` | Full order history | Signed-in |
-| `/account/orders/[id]` | Order detail and status timeline | Owner |
+| `/account/orders` | Full order history with payment status | Signed-in |
+| `/account/orders/[id]` | Order detail, status timeline, InstaPay instructions and transfer proof form | Owner |
 | `/admin` | Dashboard | Admin |
-| `/admin/orders` | Order queue, filters, search | Admin |
-| `/admin/orders/[id]` | Order detail and status update | Admin |
+| `/admin/orders` | Order queue, filters, search, payment status | Admin |
+| `/admin/orders/[id]` | Order detail, manual payment review, status update | Admin |
 | `/admin/products` | Product list | Admin |
 | `/admin/products/new` | Product create | Admin |
 | `/admin/products/[id]/edit` | Product edit/delete | Admin |
 | `/admin/categories` | Category management | Admin |
-| `/api/orders` | Validated checkout → `place_order` → mock payment | Signed-in |
+| `/api/orders` | Validated checkout → `place_order` (order starts unpaid) | Signed-in |
+| `/api/orders/[id]/payment` | Customer submits InstaPay sender name + reference | Owner |
 | `/api/admin/products` | Create product via RPC | Admin |
 | `/api/admin/products/[id]` | Update/delete product | Admin |
 | `/api/admin/categories` | Create category | Admin |
 | `/api/admin/categories/[id]` | Update/delete category | Admin |
-| `/api/admin/orders/[id]` | Update order status | Admin |
+| `/api/admin/orders/[id]` | Update order status (blocked until payment confirmed) | Admin |
+| `/api/admin/orders/[id]/payment` | Approve/reject a transfer or record a manual refund | Admin |
 | `/auth/callback` | Exchange email-confirmation code for session | Public |
 | `/auth/signout` | End session | Signed-in |
 
@@ -63,7 +64,9 @@ Browser (Arabic RTL, React 19)
 auth.users 1──1 profiles
 categories 1──* products 1──* product_variants
 auth.users 1──* orders 1──* order_items
-                      1──* payments
+     │             │
+     │             └──* manual_payment_submissions
+     └──* manual_payment_submissions
 ```
 
 | Table | Notes |
@@ -72,9 +75,9 @@ auth.users 1──* orders 1──* order_items
 | `categories` | Slug, description, supplied menu-page image, sort order, active flag |
 | `products` | Category FK, integer piastre base price, active/featured flags, sort order |
 | `product_variants` | Fixed slugs `medium`, `large`, `xl`; unique per product; Arabic names derived in SQL |
-| `orders` | Snapshotted customer details, immutable money fields, status, payment status, order number |
+| `orders` | Snapshotted customer details, immutable money fields, status, payment status/method/review note, order number |
 | `order_items` | Snapshotted names, variant, unit price, quantity, line total; product FK becomes null if a product is deleted |
-| `payments` | Provider (`mock`), reference, status, amount |
+| `manual_payment_submissions` | Customer-submitted InstaPay sender name, reference, optional note, review status/note/reviewer/timestamp. The legacy `payments` table and `confirm_mock_payment()` are removed by the manual-payment migration. |
 
 Order numbers use a sequence plus date: `MYYMMDD-NNNN`. The sequence is independent of row IDs.
 
@@ -96,11 +99,18 @@ The client sends **only**:
 `POST /api/orders`:
 
 1. Requires a Supabase session.
-2. Parses the body with `checkoutSchema` (Zod).
+2. Parses the body with `checkoutSchema` (Zod). No payment gateway identifier or client price is accepted.
 3. Calls `public.place_order(...)` with `auth.uid()` from the JWT.
-4. Maps known Postgres error codes to Arabic messages.
-5. Calls the mock payment provider.
-6. Calls `public.confirm_mock_payment(...)`.
+4. The order is created as `unpaid` / `pending`, so it appears immediately in `/account/orders` and `/admin/orders` with a clear payment status. Payment is verified separately by staff.
+5. Maps known Postgres error codes to Arabic messages.
+
+`POST /api/orders/[id]/payment`:
+
+1. Requires a Supabase session and validates `senderName`, `reference`, and optional `note` with Zod.
+2. Calls `public.submit_manual_payment(...)`, which locks the order, checks ownership and status (`unpaid` or `rejected` only), inserts a pending submission, and moves the order to `payment_review` in one transaction.
+3. Does not verify any money movement; it only records the customer's claimed transfer details for staff review.
+
+Admin payment review calls `public.admin_review_manual_payment(...)`, which requires `is_admin()`, validates the current state, and records `approved`/`rejected` on the pending submission plus the resulting order payment status. Refunds are recorded only after `paid`; the actual refund happens outside the app in InstaPay. Staff order status changes call `public.admin_update_order_status(...)`, which rejects any progress status until `payment_status = 'paid'`.
 
 Inside `place_order` (security definer):
 
@@ -125,13 +135,13 @@ RLS is enabled on all application tables.
 | categories | active select | active select | all + writes |
 | products | active select | active select | all + writes |
 | product_variants | variants of active products | same | all + writes |
-| orders | none | own select | all select/update |
+| orders | none | own select | all select; updates only via audited RPCs |
 | order_items | none | items of own orders | all select |
-| payments | none | payments of own orders | all select |
+| manual_payment_submissions | none | own orders' submissions select | all select; writes only via RPCs |
 
 `public.is_admin()` is a stable security-definer helper that checks the caller's profile. Admin policies use it; anonymous users only receive `execute` on that helper, not on sensitive RPCs.
 
-`place_order`, `confirm_mock_payment`, and `admin_save_product` are security-definer functions with `revoke all ... from public, anon` and `grant execute ... to authenticated, service_role`. Each validates authorization again internally.
+`place_order`, `submit_manual_payment`, `admin_review_manual_payment`, `admin_update_order_status`, and `admin_save_product` are security-definer functions with `revoke all ... from public, anon` and `grant execute ... to authenticated, service_role`. Direct `UPDATE` on `public.orders` by authenticated users is revoked, and each sensitive function validates authorization and state internally.
 
 ## 6. Auth flow
 
@@ -161,21 +171,18 @@ Authenticated flows do not fall back: checkout and admin explicitly require Supa
 - Menu artwork uses `next/image` with recorded dimensions, `sizes`, AVIF/WebP output, and top-aligned crops.
 - Product cards use typographic/branded artwork because individual product photos were not supplied.
 
-## 9. Payment abstraction
+## 9. Manual InstaPay payments
 
-```ts
-interface PaymentProvider {
-  readonly id: string;
-  readonly enabled: boolean;
-  createPayment(request: PaymentRequest): Promise<PaymentResult>;
-}
-```
+There is no payment gateway integration. Customers send an InstaPay transfer from their own app to the restaurant handle, then submit the sender name and transfer reference. Staff verify the transfer in InstaPay and confirm or reject it manually. There is no automatic verification or automatic refund; see [PAYMENTS.md](PAYMENTS.md).
 
-- `MockPaymentProvider`: returns `mock_paid`, no network, no card data.
-- `PaymobPaymentProvider`: disabled; throws `PaymentProviderUnavailableError`.
-- `getPaymentProvider()` returns only the mock provider in this build.
+Key files:
 
-A real integration must add provider callbacks, signature verification, idempotency, retries, and reconciliation; it must not reuse the mock confirmation path.
+- `src/lib/payments/manual.ts` — handle configuration and payment-status/action rules.
+- `src/components/checkout/checkout-form.tsx` — checkout instructions and order creation.
+- `src/components/payments/manual-payment-panel.tsx` — customer payment instructions, proof submission, and status display.
+- `src/components/admin/manual-payment-review-form.tsx` — staff approve/reject/refund controls.
+- `src/lib/validation.ts` — `manualPaymentSubmissionSchema` and `manualPaymentReviewSchema`.
+- `supabase/migrations/20261228000000_manual_payments.sql` — payment metadata, submissions table/RLS, RPCs, and removal of the old mock-payment shortcut.
 
 ## 10. Testing strategy
 
@@ -186,9 +193,9 @@ Vitest covers:
 - Order totals, delivery threshold, pickup behavior, status set.
 - Checkout/admin Zod validation, including hostile inputs.
 - Money conversion and open-redirect protection.
-- Mock payment behavior.
+- Manual InstaPay status/action rules and transfer/refund validation.
 - Admin duplicate-variant guard before database access.
-- SQL migration invariants: RLS enabled, security definer, no client price parameters, revoked anon access, role protection.
+- SQL migration invariants: RLS enabled, security definer, no client price parameters, revoked anon access, role protection, removal of the legacy mock-paid shortcut, ownership/state checks on submissions, and payment gating on admin status updates.
 
 Tests do not require Supabase credentials. `npm run db:verify` is the optional live check.
 
@@ -196,7 +203,8 @@ Tests do not require Supabase credentials. `npm run db:verify` is the optional l
 
 - Server-side price calculation duplicates the delivery constants in TypeScript and SQL. This is deliberate so the UI can preview totals, but both places must change together.
 - The public catalog fallback can hide a database misconfiguration in development; `db:verify` and the dashboard expose the issue.
-- Admin order updates allow changing any status in any direction. A formal transition matrix could be added later.
+- Admin order updates allow changing any status after payment is confirmed. A formal transition matrix could be added later.
+- Payment verification and refunds are manual; the app cannot see InstaPay transfers and relies on staff checking the restaurant account.
 - No background jobs, email/SMS notifications, or delivery-radius geofencing are included.
 - Rate limiting is left to the platform/WAF layer.
 - Image files are served unchanged for fidelity; Next.js generates optimized delivery variants.

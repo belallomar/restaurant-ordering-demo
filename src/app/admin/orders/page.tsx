@@ -6,6 +6,8 @@ import { cn } from "@/lib/cn";
 import { formatDate, formatMoney } from "@/lib/money";
 import { getAdminOrders } from "@/lib/orders/server";
 import {
+  getPaymentStatusClass,
+  getPaymentStatusLabel,
   isOrderStatus,
   ORDER_STATUSES,
   ORDER_STATUS_LABELS,
@@ -49,7 +51,8 @@ export default async function AdminOrdersPage({
           </p>
           <h1 className="mt-2 text-3xl font-black text-forest-950">الطلبات</h1>
           <p className="mt-1 text-sm text-forest-900/50">
-            تابع الطلبات، غيّر حالتها، وافتح تفاصيل كل طلب.
+            الطلبات الجديدة بتظهر هنا فورًا بحالة الدفع. راجع تحويلات InstaPay
+            اليدوية، أكّد أو ارفض الدفع، وبعدها تابع حالة الطلب.
           </p>
         </div>
         <Link href="/admin" className={buttonSecondary}>
@@ -149,7 +152,8 @@ export default async function AdminOrdersPage({
               مفيش طلبات مطابقة
             </p>
             <p className="mt-1 text-sm text-forest-900/50">
-              جرّب تغيير الحالة أو كلمة البحث.
+              جرّب تغيير الحالة أو كلمة البحث. الطلبات الجديدة بتظهر هنا حتى
+              قبل تأكيد الدفع.
             </p>
           </div>
         ) : (
@@ -200,9 +204,11 @@ export default async function AdminOrdersPage({
                       <OrderStatusBadge status={order.status} />
                     </td>
                     <td className="px-5 py-4 text-xs font-bold text-forest-900/60">
-                      {order.payment_status === "mock_paid"
-                        ? "مدفوع تجريبيًا"
-                        : "غير مدفوع"}
+                      <span
+                        className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-[0.65rem] font-black ${getPaymentStatusClass(order.payment_status)}`}
+                      >
+                        {getPaymentStatusLabel(order.payment_status)}
+                      </span>
                     </td>
                     <td className="px-5 py-4 font-black text-forest-950">
                       {formatMoney(order.total)}

@@ -17,12 +17,12 @@ An Arabic-first, RTL restaurant ordering experience for **مطعم مسلم (Mou
 - Protected account area with order history, order detail, and live status timeline.
 - Checkout for delivery or pickup with validated customer details and notes.
 - Server-side re-pricing through a `SECURITY DEFINER` Postgres function. The browser can never set a price or total.
-- Mock payment that is clearly labelled as non-financial.
-- Separate inert Paymob provider interface for future work.
+- Manual **InstaPay transfer** flow: order starts unpaid, customer sees the restaurant InstaPay handle and exact total, submits sender name + transfer reference, and staff confirm or reject the transfer manually in the admin dashboard. No automatic verification or automatic refunds.
 
 ### Admin dashboard
 - Role-gated dashboard with order/product/category summaries.
-- Order list with status filters, search, and a detail view.
+- Order list with status filters, search, payment status, and a detail view.
+- Manual InstaPay review: approve or reject submitted transfer details, or record a refund after confirming payment. Order progress is blocked until payment is confirmed.
 - Order status updates reflected immediately in the customer timeline.
 - Product create/edit/delete with fixed Arabic size labels (`وسط`, `كبير`, `كبير أوي`), prices in EGP converted to integer piastres, active/featured flags.
 - Category create/edit/delete with supplied menu-page artwork, ordering, and visibility.
@@ -31,8 +31,8 @@ An Arabic-first, RTL restaurant ordering experience for **مطعم مسلم (Mou
 - Supabase Row Level Security on every application table.
 - Role self-promotion blocked by a database trigger.
 - Anonymous users can read only active menu data.
-- Customers can read only their own orders, items, and payments.
-- Admin writes and order-status changes are policy-protected.
+- Customers can read only their own orders, items, and manual payment submissions.
+- Admin writes and order-status/payment-review changes go through audited RPCs; direct authenticated updates on `orders` are revoked.
 - No service-role key is used at runtime.
 - Zod validation in API routes plus equivalent validation inside Postgres.
 - Security headers in `next.config.ts`.
@@ -78,7 +78,8 @@ Apply, in order, either through the Supabase SQL editor or with the Supabase CLI
 
 1. `supabase/migrations/20261210000100_schema.sql`
 2. `supabase/migrations/20261210000200_policies_functions.sql`
-3. `supabase/seed.sql`
+3. `supabase/migrations/20261228000000_manual_payments.sql`
+4. `supabase/seed.sql`
 
 With the CLI linked to your project:
 
@@ -133,10 +134,10 @@ Open `http://localhost:3000`. The public menu falls back to the local catalog wh
 | --- | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Yes for accounts/orders | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes for accounts/orders | Publishable or legacy anon key |
-| `NEXT_PUBLIC_SITE_URL` | Recommended | Canonical URL for metadata, robots, and sitemap |
-| `PAYMOB_*` | No | Reserved placeholders; Paymob is disabled |
+| `NEXT_PUBLIC_SITE_URL` | Recommended | Canonical URL for metadata, robots, sitemap, and share links |
+| `NEXT_PUBLIC_INSTAPAY_HANDLE` | Optional | Payee InstaPay handle shown to customers; defaults to `belallwalid@instapay` |
 
-See `.env.example`. No real secrets belong in the repository.
+See `.env.example`. No real secrets belong in the repository. Payments use manual InstaPay transfers, so no payment-provider API credentials are needed. Changing `NEXT_PUBLIC_INSTAPAY_HANDLE` requires a rebuild because it is included in the client bundle.
 
 ## Scripts
 
@@ -174,16 +175,19 @@ artifacts, and the before/after deployment checklist.
 
 All prices are stored and calculated as **integer piastres** (`1 EGP = 100 piastres`). UI inputs accept EGP and convert with rounding. Delivery is EGP 15, free at EGP 250; pickup is always free. These constants live in `src/lib/order-config.ts` and are mirrored inside `place_order` in Postgres. If you change one, change both.
 
-## Payments
+## Payments — Manual InstaPay transfer
 
-This build is **demo-only**:
+The app uses a manual InstaPay flow. It does not connect to an InstaPay API, generate provider QR codes, receive webhooks, auto-verify transfers, or auto-refund. A normal InstaPay account handle cannot tell the backend who sent money or whether a refund is due.
 
-- `MockPaymentProvider` marks an order as `mock_paid` without contacting any gateway.
-- No card data is collected.
-- No financial transaction occurs.
-- The Paymob adapter is intentionally inert and throws `PaymentProviderUnavailableError`.
+1. Checkout re-prices the cart server-side and creates the order as `unpaid`.
+2. The customer order page shows the exact total, the restaurant InstaPay handle (`belallwalid@instapay` by default), and the order number to use as the transfer note.
+3. After transferring from their InstaPay app, the customer submits sender name, transfer reference, and an optional note. The order moves to `payment_review`.
+4. Staff open `/admin/orders/[id]`, check the restaurant InstaPay account, and approve or reject the transfer. Rejections require a reason so the customer can resubmit corrected details.
+5. Orders cannot move to `confirmed`, `preparing`, `ready`, `out_for_delivery`, or `completed` until payment is marked `paid`. Refunds are sent by staff directly from InstaPay and recorded in the admin as `refunded`.
 
-Before any real payment integration, add server-side credentials, webhook signature verification, idempotency, reconciliation, refunds, and a formal security review.
+SQL: `supabase/migrations/20261228000000_manual_payments.sql`. Full flow, status model, RPCs, migration notes, and limitations: [docs/PAYMENTS.md](docs/PAYMENTS.md).
+
+No card data, bank credentials, or InstaPay API secrets are collected. The UI clearly labels that payment is verified manually by the restaurant.
 
 ## Reference assets
 
@@ -201,6 +205,7 @@ Some printed menu rows were obscured or unreadable; those rows were intentionall
 - [Architecture](docs/ARCHITECTURE.md)
 - [Deployment](docs/DEPLOYMENT.md)
 - [Browser smoke tests](docs/E2E.md)
+- [Payments (manual InstaPay flow)](docs/PAYMENTS.md)
 - [Implementation plan](docs/PLAN.md)
 
 ## CI
@@ -216,8 +221,8 @@ The browser smoke suite is run manually before and after deployments; see
 
 ## Known limitations
 
-- Payment is simulated; there is no real gateway.
+- Payment verification and refunds are manual. The app has no InstaPay API integration, webhooks, or automatic reconciliation; staff must check the restaurant InstaPay account before confirming an order.
+- The transfer reference and sender name are customer-submitted claims, not verified data. A real automatic InstaPay integration needs merchant/PSP onboarding and signed callbacks.
 - Delivery radius and opening hours are informational, not geographically enforced.
 - Order notifications are in-app only; no email/SMS/WhatsApp dispatch.
-- Paymob is an interface stub, not an integration.
 - Rate limiting is expected at the hosting/WAF layer; no application-level limiter ships in this demo.

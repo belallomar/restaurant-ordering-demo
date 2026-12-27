@@ -1,5 +1,4 @@
 import { authorizeUser, jsonError, jsonOk } from "@/lib/api-auth";
-import { getPaymentProvider } from "@/lib/payments";
 import { checkoutSchema } from "@/lib/validation";
 
 type PlaceOrderResult = {
@@ -76,43 +75,13 @@ export async function POST(request: Request) {
   });
 
   if (error) {
-    return jsonError(mapOrderError(error.message), 400);
+    const status = error.message.includes("AUTH_REQUIRED") ? 401 : 400;
+    return jsonError(mapOrderError(error.message), status);
   }
 
-  const order = data as unknown as PlaceOrderResult;
+  const order = data as unknown as PlaceOrderResult | null;
   if (!order?.orderId || !order.orderNumber) {
     return jsonError("تعذر إنشاء الطلب. حاول مرة أخرى.", 500);
-  }
-
-  const provider = getPaymentProvider();
-  const payment = await provider.createPayment({
-    orderId: order.orderId,
-    orderNumber: order.orderNumber,
-    amount: order.total,
-    currency: "EGP",
-    customer: { name: input.customerName, phone: input.phone },
-  });
-
-  if (payment.status !== "mock_paid") {
-    return jsonError(
-      payment.message ?? "تعذر إتمام الدفع التجريبي.",
-      502,
-    );
-  }
-
-  const { error: paymentError } = await auth.supabase.rpc(
-    "confirm_mock_payment",
-    {
-      p_order_id: order.orderId,
-      p_reference: payment.reference,
-    },
-  );
-
-  if (paymentError) {
-    return jsonError(
-      "تم إنشاء الطلب، لكن تعذر تأكيد الدفعة التجريبية. راجع طلباتك أو حاول مرة أخرى.",
-      500,
-    );
   }
 
   return jsonOk(
@@ -123,7 +92,9 @@ export async function POST(request: Request) {
         subtotal: order.subtotal,
         deliveryFee: order.deliveryFee,
         total: order.total,
-        paymentStatus: "mock_paid",
+        // The order starts unpaid; the customer transfers via InstaPay and
+        // staff confirm the payment manually in the admin dashboard.
+        paymentStatus: "unpaid",
       },
     },
     201,

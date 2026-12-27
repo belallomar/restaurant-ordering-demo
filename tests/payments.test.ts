@@ -1,36 +1,62 @@
 import { describe, expect, it } from "vitest";
-import { MockPaymentProvider } from "@/lib/payments/mock";
-import { getPaymentProvider } from "@/lib/payments";
-import type { PaymentRequest } from "@/lib/payments/types";
+import {
+  canReviewPayment,
+  canSubmitTransfer,
+  DEFAULT_INSTAPAY_HANDLE,
+  INSTAPAY_HANDLE,
+  MANUAL_PAYMENT_METHOD,
+  MANUAL_PAYMENT_STATUSES,
+  requiresReviewNote,
+} from "@/lib/payments/manual";
 
-const request: PaymentRequest = {
-  orderId: "00000000-0000-4000-8000-000000000001",
-  orderNumber: "M261210-1001",
-  amount: 4400,
-  currency: "EGP",
-  customer: { name: "أحمد محمد", phone: "01012345678" },
-};
-
-describe("mock payment provider", () => {
-  it("returns a demo-only paid result without any gateway call", async () => {
-    const provider = new MockPaymentProvider();
-    const result = await provider.createPayment(request);
-    expect(result.status).toBe("mock_paid");
-    expect(result.provider).toBe("mock");
-    expect(result.reference).toContain(request.orderNumber);
-    expect(result.reference.startsWith("MOCK-")).toBe(true);
-    expect(result.message).toContain("تجريبي");
+describe("manual InstaPay payment configuration", () => {
+  it("uses the restaurant InstaPay handle by default", () => {
+    expect(DEFAULT_INSTAPAY_HANDLE).toBe("belallwalid@instapay");
+    expect(INSTAPAY_HANDLE.length).toBeGreaterThan(0);
+    expect(MANUAL_PAYMENT_METHOD).toBe("instapay_manual");
   });
 
-  it("rejects non-positive amounts", async () => {
-    const provider = new MockPaymentProvider();
-    const result = await provider.createPayment({ ...request, amount: 0 });
-    expect(result.status).toBe("failed");
+  it("tracks unpaid, review, paid, rejected, and refunded states", () => {
+    expect([...MANUAL_PAYMENT_STATUSES]).toEqual([
+      "unpaid",
+      "payment_review",
+      "paid",
+      "rejected",
+      "refunded",
+    ]);
+  });
+});
+
+describe("manual transfer submission rules", () => {
+  it("lets customers submit only before review or after rejection", () => {
+    expect(canSubmitTransfer("unpaid")).toBe(true);
+    expect(canSubmitTransfer("rejected")).toBe(true);
+    for (const status of ["payment_review", "paid", "refunded"]) {
+      expect(canSubmitTransfer(status), status).toBe(false);
+    }
+  });
+});
+
+describe("manual payment review rules", () => {
+  it("only allows approve or reject while a transfer is under review", () => {
+    expect(canReviewPayment("payment_review", "approve")).toBe(true);
+    expect(canReviewPayment("payment_review", "reject")).toBe(true);
+    for (const status of ["unpaid", "paid", "rejected", "refunded"]) {
+      expect(canReviewPayment(status, "approve"), status).toBe(false);
+      expect(canReviewPayment(status, "reject"), status).toBe(false);
+    }
   });
 
-  it("only exposes the mock provider in the demo build", () => {
-    const provider = getPaymentProvider();
-    expect(provider.id).toBe("mock");
-    expect(provider.enabled).toBe(true);
+  it("only allows a manual refund after the payment was confirmed", () => {
+    expect(canReviewPayment("paid", "refund")).toBe(true);
+    for (const status of ["unpaid", "payment_review", "rejected", "refunded"]) {
+      expect(canReviewPayment(status, "refund"), status).toBe(false);
+    }
+  });
+
+  it("requires a customer-facing reason when rejecting a transfer", () => {
+    expect(requiresReviewNote("reject")).toBe(true);
+    expect(requiresReviewNote("approve")).toBe(false);
+    expect(requiresReviewNote("refund")).toBe(false);
   });
 });

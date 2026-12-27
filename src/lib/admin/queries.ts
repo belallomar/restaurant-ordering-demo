@@ -174,6 +174,7 @@ export async function getAdminDashboard(): Promise<{
       supabase
         .from("orders")
         .select("total")
+        .eq("payment_status", "paid")
         .neq("status", "cancelled"),
       supabase
         .from("products")

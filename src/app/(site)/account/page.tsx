@@ -236,8 +236,8 @@ export default async function AccountPage() {
               <MapPin className="mt-0.5 size-5 shrink-0 text-brand-600" aria-hidden="true" />
               <p className="text-xs leading-6 text-forest-900/55">
                 عنوان التوصيل بيتسجل مع كل طلب، ويمكنك متابعة الحالة من صفحة
-                تفاصيل الطلب. الطلبات في هذه النسخة بدفع تجريبي بدون أي
-                معاملة مالية.
+                تفاصيل الطلب. الدفع بيتم بتحويل InstaPay يدوي لفريق المطعم،
+                وتأكيد استلام التحويل بيتسجل من الإدارة بعد المراجعة.
               </p>
             </div>
           </section>

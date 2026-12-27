@@ -22,12 +22,18 @@ export const checkoutItemSchema = z.object({
     .max(MAX_LINE_QUANTITY, `الحد الأقصى للكمية هو ${MAX_LINE_QUANTITY}.`),
 });
 
+const checkoutItemsSchema = z
+  .array(checkoutItemSchema)
+  .min(1, "السلة فارغة.")
+  .max(30, "عدد الأصناف كبير جدًا.");
+
+const orderTypeSchema = z.enum(["delivery", "pickup"], {
+  message: "طريقة الاستلام غير صالحة.",
+});
+
 export const checkoutSchema = z
   .object({
-    items: z
-      .array(checkoutItemSchema)
-      .min(1, "السلة فارغة.")
-      .max(30, "عدد الأصناف كبير جدًا."),
+    items: checkoutItemsSchema,
     customerName: z
       .string()
       .trim()
@@ -41,9 +47,7 @@ export const checkoutSchema = z
       .regex(/^\+?[0-9\s-]{8,16}$/, "رقم الهاتف غير صالح."),
     address: z.string().trim().max(250, "العنوان طويل جدًا.").optional(),
     notes: z.string().trim().max(500, "الملاحظات طويلة جدًا.").optional(),
-    orderType: z.enum(["delivery", "pickup"], {
-      message: "طريقة الاستلام غير صالحة.",
-    }),
+    orderType: orderTypeSchema,
   })
   .superRefine((value, ctx) => {
     if (
@@ -61,6 +65,50 @@ export const checkoutSchema = z
 export const orderStatusSchema = z.object({
   status: z.enum(ORDER_STATUSES, { message: "حالة الطلب غير صالحة." }),
 });
+
+/** Customer-submitted InstaPay transfer details for manual verification. */
+export const manualPaymentSubmissionSchema = z.object({
+  senderName: z
+    .string()
+    .trim()
+    .min(2, "اكتب اسم المُحوِّل كما هو في InstaPay.")
+    .max(80, "اسم المُحوِّل طويل جدًا."),
+  reference: z
+    .string()
+    .trim()
+    .min(4, "رقم أو مرجع العملية قصير جدًا.")
+    .max(100, "رقم أو مرجع العملية طويل جدًا."),
+  note: z.string().trim().max(300, "الملاحظة طويلة جدًا.").optional(),
+});
+
+/** Admin review of a manual transfer: approve, reject, or mark refunded. */
+export const manualPaymentReviewSchema = z
+  .object({
+    action: z.enum(["approve", "reject", "refund"], {
+      message: "إجراء الدفع غير صالح.",
+    }),
+    submissionId: z.uuid("بيانات التحويل غير صالحة.").optional(),
+    note: z.string().trim().max(300, "الملاحظة طويلة جدًا.").optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (
+      value.action !== "refund" &&
+      !value.submissionId
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["submissionId"],
+        message: "بيانات التحويل غير صالحة.",
+      });
+    }
+    if (value.action === "reject" && (!value.note || value.note.length < 3)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["note"],
+        message: "اكتب سبب رفض التحويل للعميل.",
+      });
+    }
+  });
 
 export const categoryInputSchema = z.object({
   name: z

@@ -3,7 +3,6 @@ import {
   Check,
   CheckCircle2,
   ClipboardList,
-  CreditCard,
   MapPin,
   MessageSquareText,
   Phone,
@@ -13,6 +12,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { OrderStatusBadge } from "@/components/orders/order-status-badge";
+import { ManualPaymentPanel } from "@/components/payments/manual-payment-panel";
 import { SetupNotice } from "@/components/setup-notice";
 import { buttonPrimary, buttonSecondary } from "@/components/ui/styles";
 import { getAuthContext } from "@/lib/auth";
@@ -102,8 +102,9 @@ export default async function OrderDetailPage({
               تم استلام طلبك بنجاح
             </p>
             <p className="mt-1 text-xs leading-6 text-emerald-800/75">
-              الطلب اتسجل بحالة «{ORDER_STATUS_LABELS.pending}». تابع الحالة
-              من الصفحة دي.
+              الطلب اتسجل بحالة «{ORDER_STATUS_LABELS.pending}» وبانتظار الدفع.
+              حوّل المبلغ عبر InstaPay وابعت بيانات التحويل من الصفحة دي، وبعد
+              ما المطعم يراجع التحويل ويأكده هتبدأ مراجعة الطلب وتجهيزه.
             </p>
           </div>
         </div>
@@ -193,6 +194,19 @@ export default async function OrderDetailPage({
         )}
       </section>
 
+      <div className="mt-6">
+        <ManualPaymentPanel
+          key={`${order.payment_status}:${order.manual_payment_submissions[0]?.id ?? "none"}`}
+          orderId={order.id}
+          orderNumber={order.order_number}
+          total={order.total}
+          paymentStatus={order.payment_status}
+          reviewNote={order.payment_review_note}
+          submissions={order.manual_payment_submissions}
+          cancelled={cancelled}
+        />
+      </div>
+
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_23rem]">
         <div className="space-y-5">
           <section className="rounded-[1.75rem] border border-forest-900/10 bg-white p-5 sm:p-6">
@@ -223,58 +237,30 @@ export default async function OrderDetailPage({
             </ul>
           </section>
 
-          <div className="grid gap-5 sm:grid-cols-2">
-            <section className="rounded-[1.75rem] border border-forest-900/10 bg-white p-5">
-              <h2 className="flex items-center gap-2 text-base font-black text-forest-950">
-                <UserRound className="size-4 text-brand-600" aria-hidden="true" />
-                بيانات المستلم
-              </h2>
-              <ul className="mt-4 space-y-3 text-sm text-forest-900/65">
-                <li className="flex items-start gap-2">
-                  <UserRound className="mt-0.5 size-4 shrink-0 text-forest-900/35" aria-hidden="true" />
-                  <span>{order.customer_name}</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <Phone className="mt-0.5 size-4 shrink-0 text-forest-900/35" aria-hidden="true" />
-                  <span dir="ltr">{order.phone}</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <MapPin className="mt-0.5 size-4 shrink-0 text-forest-900/35" aria-hidden="true" />
-                  <span>
-                    {order.order_type === "delivery"
-                      ? order.address
-                      : "استلام من فرع مسلم"}
-                  </span>
-                </li>
-              </ul>
-            </section>
-
-            <section className="rounded-[1.75rem] border border-forest-900/10 bg-white p-5">
-              <h2 className="flex items-center gap-2 text-base font-black text-forest-950">
-                <CreditCard className="size-4 text-brand-600" aria-hidden="true" />
-                الدفع
-              </h2>
-              <div className="mt-4 rounded-2xl bg-cream p-4 text-xs leading-6 text-forest-900/60">
-                <p className="font-black text-forest-950">
-                  {order.payment_status === "mock_paid"
-                    ? "مدفوع تجريبيًا"
-                    : "غير مدفوع"}
-                </p>
-                <p className="mt-1">
-                  النوع: {order.payments[0]?.provider ?? "mock"} ·{" "}
-                  {formatMoney(order.total)}
-                </p>
-                {order.payments[0]?.provider_reference && (
-                  <p className="mt-1 break-all font-mono text-[0.62rem] text-forest-900/40" dir="ltr">
-                    {order.payments[0].provider_reference}
-                  </p>
-                )}
-                <p className="mt-2 text-forest-900/40">
-                  مفيش معاملة مالية حقيقية في هذه النسخة.
-                </p>
-              </div>
-            </section>
-          </div>
+          <section className="rounded-[1.75rem] border border-forest-900/10 bg-white p-5">
+            <h2 className="flex items-center gap-2 text-base font-black text-forest-950">
+              <UserRound className="size-4 text-brand-600" aria-hidden="true" />
+              بيانات المستلم
+            </h2>
+            <ul className="mt-4 space-y-3 text-sm text-forest-900/65">
+              <li className="flex items-start gap-2">
+                <UserRound className="mt-0.5 size-4 shrink-0 text-forest-900/35" aria-hidden="true" />
+                <span>{order.customer_name}</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Phone className="mt-0.5 size-4 shrink-0 text-forest-900/35" aria-hidden="true" />
+                <span dir="ltr">{order.phone}</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <MapPin className="mt-0.5 size-4 shrink-0 text-forest-900/35" aria-hidden="true" />
+                <span>
+                  {order.order_type === "delivery"
+                    ? order.address
+                    : "استلام من فرع مسلم"}
+                </span>
+              </li>
+            </ul>
+          </section>
 
           {order.notes && (
             <section className="rounded-[1.75rem] border border-forest-900/10 bg-white p-5">

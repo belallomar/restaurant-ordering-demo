@@ -94,7 +94,7 @@ export default async function HomePage() {
                   className="size-5 shrink-0 text-brand-400"
                   aria-hidden="true"
                 />
-                دفع تجريبي آمن
+                تحويل InstaPay يدوي
               </li>
             </ul>
           </div>
@@ -431,8 +431,9 @@ export default async function HomePage() {
                 سيبك من الحيرة... اطلب من مسلم.
               </h2>
               <p className="mt-3 text-sm leading-7 text-white/75">
-                سجّل دخولك، راجع السلة، واختار توصيل أو استلام. الدفع تجريبي
-                بالكامل في هذه النسخة.
+                سجّل دخولك، راجع السلة، واختار توصيل أو استلام. الدفع عبر
+                تحويل InstaPay يدوي، وفريق المطعم بيأكد استلام التحويل بعد
+                المراجعة.
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row">

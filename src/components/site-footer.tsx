@@ -15,7 +15,7 @@ export function SiteFooter() {
             </p>
             <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-white/70">
               <ShieldCheck className="size-4 text-flame" aria-hidden="true" />
-              الدفع في هذه النسخة تجريبي وآمن
+              تحويل InstaPay يدوي بتأكيد من المطعم
             </p>
           </div>
 
@@ -76,7 +76,7 @@ export function SiteFooter() {
 
         <div className="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} مطعم مسلم. جميع الحقوق محفوظة.</p>
-          <p>دفع تجريبي — لا يتم تنفيذ أي معاملات مالية حقيقية.</p>
+          <p>الدفع عبر تحويل InstaPay يدوي — بيتأكد بعد مراجعة المطعم.</p>
         </div>
       </div>
     </footer>

@@ -175,7 +175,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
             <ul className="mt-5 grid gap-2 text-xs text-forest-900/55 sm:grid-cols-2">
               <li className="flex items-center gap-2 rounded-xl bg-white px-3 py-2.5">
                 <ShieldCheck className="size-4 text-forest-600" aria-hidden="true" />
-                الدفع تجريبي وآمن
+                تحويل InstaPay يدوي
               </li>
               <li className="flex items-center gap-2 rounded-xl bg-white px-3 py-2.5">
                 <Flame className="size-4 text-brand-600" aria-hidden="true" />

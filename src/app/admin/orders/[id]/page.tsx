@@ -10,10 +10,16 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ManualPaymentReviewForm } from "@/components/admin/manual-payment-review-form";
 import { OrderStatusForm } from "@/components/admin/order-status-form";
 import { OrderStatusBadge } from "@/components/orders/order-status-badge";
 import { buttonSecondary } from "@/components/ui/styles";
 import { formatDate, formatMoney } from "@/lib/money";
+import {
+  getPaymentStatusClass,
+  getPaymentStatusLabel,
+  PAYMENT_METHOD_LABEL,
+} from "@/lib/order-config";
 import { getAdminOrder } from "@/lib/orders/server";
 
 export const metadata = { title: "تفاصيل الطلب" };
@@ -212,31 +218,44 @@ export default async function AdminOrderPage({ params }: AdminOrderPageProps) {
                   className="size-4 text-brand-600"
                   aria-hidden="true"
                 />
-                الدفع
+                ملخص الدفع
               </h2>
               <div className="mt-4 rounded-2xl bg-cream p-4 text-xs leading-6 text-forest-900/60">
-                <p className="text-sm font-black text-forest-950">
-                  {order.payment_status === "mock_paid"
-                    ? "مدفوع تجريبيًا"
-                    : order.payment_status === "unpaid"
-                      ? "غير مدفوع"
-                      : order.payment_status}
+                <span
+                  className={`inline-flex rounded-full px-2.5 py-1 text-[0.65rem] font-black ${getPaymentStatusClass(order.payment_status)}`}
+                >
+                  {getPaymentStatusLabel(order.payment_status)}
+                </span>
+                <p className="mt-3 text-sm font-black text-forest-950">
+                  {formatMoney(order.total)}
                 </p>
-                <p className="mt-1">
-                  المزود: {order.payments[0]?.provider ?? "mock"}
+                <p className="mt-1">{PAYMENT_METHOD_LABEL}</p>
+                <p className="mt-2 text-forest-900/45">
+                  طريقة الدفع: تحويل يدوي من العميل على حساب InstaPay الخاص
+                  بالمطعم. تأكيد الدفع بيتم من فريق المطعم هنا بعد مراجعة
+                  التحويل.
                 </p>
-                {order.payments[0]?.provider_reference && (
-                  <p
-                    className="mt-1 break-all font-mono text-[0.62rem] text-forest-900/40"
-                    dir="ltr"
-                  >
-                    {order.payments[0].provider_reference}
-                  </p>
-                )}
-                <p className="mt-2">دفع تجريبي بدون أي معاملة مالية حقيقية.</p>
               </div>
             </section>
           </div>
+
+          <section className="rounded-[1.75rem] border border-forest-900/10 bg-white p-5">
+            <h2 className="flex items-center gap-2 text-base font-black text-forest-950">
+              <CreditCard className="size-4 text-brand-600" aria-hidden="true" />
+              مراجعة تحويل InstaPay
+            </h2>
+            <div className="mt-4">
+              <ManualPaymentReviewForm
+                key={`${order.payment_status}:${order.manual_payment_submissions[0]?.id ?? "none"}`}
+                orderId={order.id}
+                total={order.total}
+                paymentStatus={order.payment_status}
+                reviewNote={order.payment_review_note}
+                submissions={order.manual_payment_submissions}
+                orderCancelled={order.status === "cancelled"}
+              />
+            </div>
+          </section>
 
           {order.notes && (
             <section className="rounded-[1.75rem] border border-forest-900/10 bg-white p-5">
@@ -260,12 +279,15 @@ export default async function AdminOrderPage({ params }: AdminOrderPageProps) {
               تحديث الحالة
             </h2>
             <p className="mt-1 text-xs leading-5 text-forest-900/45">
-              الحالة بتظهر للعميل مباشرة في صفحة تتبع الطلب.
+              الحالة بتظهر للعميل مباشرة في صفحة تتبع الطلب. لازم تأكيد استلام
+              التحويل الأول قبل بدء التجهيز.
             </p>
             <div className="mt-4">
               <OrderStatusForm
+                key={`${order.status}:${order.payment_status}`}
                 orderId={order.id}
                 currentStatus={order.status}
+                paymentStatus={order.payment_status}
               />
             </div>
           </section>
