@@ -2,7 +2,12 @@ import {
   ArrowLeft,
   Bike,
   ChefHat,
+  Clock,
+  ExternalLink,
+  Facebook,
   Flame,
+  MapPin,
+  Phone,
   ShieldCheck,
   Store,
   Users,
@@ -10,6 +15,7 @@ import {
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { FacebookPromos } from "@/components/facebook-promos";
 import { ProductCard } from "@/components/menu/product-card";
 import { SectionHeading } from "@/components/ui/section-heading";
 import {
@@ -17,6 +23,7 @@ import {
   buttonPrimary,
   buttonSecondary,
 } from "@/components/ui/styles";
+import { businessContact, facebookUrl, telHref } from "@/lib/business";
 import { getCatalog } from "@/lib/catalog/server";
 import {
   menuScanTitles,
@@ -25,7 +32,7 @@ import {
 } from "@/lib/images";
 
 export const metadata: Metadata = {
-  title: "مسلم | اطلب برجر ودجاج وسي فود أونلاين",
+  title: "اطلب برجر ودجاج وسي فود أونلاين",
   description:
     "منيو مسلم كامل أونلاين: برجر، دجاج، لحوم، كبدة، أسماك، وجبات أطفال وحلويات. اطلب للتوصيل أو الاستلام من الفرع.",
 };
@@ -277,7 +284,7 @@ export default async function HomePage() {
                 {
                   icon: Users,
                   title: "جلسات عائلية",
-                  text: "صالة داخلية وركن مخصص للأطفال.",
+                  text: "صالة داخلية وركن أُعلن عنه للأطفال في فرع سيدي بشر.",
                 },
                 {
                   icon: ShieldCheck,
@@ -360,6 +367,28 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <section className="border-b border-forest-900/10 bg-white py-20">
+        <div className="container-page">
+          <SectionHeading
+            eyebrow="من صفحة فيسبوك"
+            title="عروض ومنشورات من الصفحة الرسمية"
+            description="صور وأسعار من منشورات صفحة مسلم على فيسبوك. العروض دي منشورة على الصفحة ومش ضمن المنيو الأونلاين، فاسأل الفرع عن التوفر والسعر الحالي."
+            action={
+              <a
+                href={facebookUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonSecondary}
+              >
+                الصفحة على فيسبوك
+                <ExternalLink className="size-4" aria-hidden="true" />
+              </a>
+            }
+          />
+          <FacebookPromos className="mt-9" />
+        </div>
+      </section>
+
       <section className="py-20">
         <div className="container-page grid items-center gap-10 lg:grid-cols-2">
           <div className="order-2 lg:order-1">
@@ -370,8 +399,9 @@ export default async function HomePage() {
               ركن الأطفال جزء من التجربة.
             </h2>
             <p className="mt-4 text-sm leading-8 text-forest-900/65 sm:text-base">
-              في فرع مسلم مساحة ألعاب مخصصة للأطفال، عشان تستمتع بوجبتك
-              واللمة من غير استعجال. اسأل عن المتاح عند الزيارة.
+              في فرع سيدي بشر Kids Area مخصصة للأطفال، زي ما أُعلن على صفحة
+              مسلم على فيسبوك، عشان تستمتع بوجبتك واللمة من غير استعجال. اسأل
+              عن المتاح عند الزيارة.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/menu" className={buttonPrimary}>
@@ -414,6 +444,112 @@ export default async function HomePage() {
                 sizes="(max-width: 1024px) 45vw, 21vw"
                 className="h-44 w-full object-cover"
               />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="pb-20">
+        <div className="container-page">
+          <div className="rounded-[2rem] border border-forest-900/10 bg-white p-6 shadow-[0_30px_80px_-55px_rgba(5,46,31,0.55)] sm:p-8">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+              <div>
+                <p className="text-xs font-black tracking-[0.25em] text-brand-600">
+                  الفرع والتواصل
+                </p>
+                <h2 className="mt-2 text-2xl font-black text-forest-950 sm:text-3xl">
+                  زورنا أو كلمنا.
+                </h2>
+                <p className="mt-2 max-w-xl text-sm leading-7 text-forest-900/60">
+                  العنوان ورقم التواصل ومواعيد التوصيل من الصفحة الرسمية على
+                  فيسبوك.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <Link href="/about#contact" className={buttonSecondary}>
+                  بيانات التواصل
+                </Link>
+                <Link href="/about#branches" className={buttonSecondary}>
+                  أرقام الفروع
+                </Link>
+              </div>
+            </div>
+
+            <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="rounded-2xl bg-cream/70 p-4">
+                <MapPin className="size-5 text-brand-600" aria-hidden="true" />
+                <p className="mt-3 text-xs font-bold text-forest-900/50">
+                  العنوان
+                </p>
+                <a
+                  href={businessContact.mapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1 inline-flex items-start gap-1.5 text-sm font-black leading-6 text-forest-950 transition hover:text-brand-600"
+                >
+                  {businessContact.addressShort}
+                  <ExternalLink
+                    className="mt-1 size-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                </a>
+              </div>
+
+              <div className="rounded-2xl bg-cream/70 p-4">
+                <Phone className="size-5 text-brand-600" aria-hidden="true" />
+                <p className="mt-3 text-xs font-bold text-forest-900/50">
+                  الهاتف
+                </p>
+                <a
+                  href={telHref(businessContact.phoneDisplay)}
+                  dir="ltr"
+                  className="mt-1 inline-block text-base font-black text-forest-950 transition hover:text-brand-600"
+                >
+                  {businessContact.phoneDisplay}
+                </a>
+                <p className="mt-1 text-xs leading-5 text-forest-900/50">
+                  ونفس الرقم ضمن أرقام فرع سيدي بشر.
+                </p>
+              </div>
+
+              <div className="rounded-2xl bg-cream/70 p-4">
+                <Clock className="size-5 text-brand-600" aria-hidden="true" />
+                <p className="mt-3 text-xs font-bold text-forest-900/50">
+                  مواعيد التوصيل
+                </p>
+                <p className="mt-1 text-sm font-black leading-6 text-forest-950">
+                  {businessContact.deliveryHours}
+                </p>
+                <p className="mt-1 text-xs leading-5 text-forest-900/50">
+                  حسب منشورات الصفحة؛ مش مواعيد الصالة.
+                </p>
+              </div>
+
+              <div className="rounded-2xl bg-cream/70 p-4">
+                <Facebook
+                  className="size-5 text-brand-600"
+                  aria-hidden="true"
+                />
+                <p className="mt-3 text-xs font-bold text-forest-900/50">
+                  فيسبوك
+                </p>
+                <a
+                  href={facebookUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1 inline-flex items-center gap-1.5 text-sm font-black text-forest-950 transition hover:text-brand-600"
+                >
+                  صفحة مسلم على فيسبوك
+                  <ExternalLink className="size-3.5" aria-hidden="true" />
+                </a>
+                <a
+                  href={`mailto:${businessContact.email}`}
+                  dir="ltr"
+                  className="mt-2 block break-all text-xs font-bold text-forest-900/55 transition hover:text-brand-600"
+                >
+                  {businessContact.email}
+                </a>
+              </div>
             </div>
           </div>
         </div>

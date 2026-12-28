@@ -3,7 +3,7 @@ import { products } from "@/lib/catalog/data";
 import { siteUrl } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date("2026-12-10");
+  const lastModified = new Date("2026-12-28");
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: siteUrl, lastModified, changeFrequency: "weekly", priority: 1 },

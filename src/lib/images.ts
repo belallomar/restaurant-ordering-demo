@@ -123,8 +123,49 @@ export const restaurantImages = {
 
 export const restaurantImageList = Object.values(restaurantImages);
 
+export const facebookImages = {
+  cover: {
+    src: "/images/facebook/cover-sandwich.jpg",
+    width: 960,
+    height: 421,
+    alt: "ساندوتش دجاج مقرمش من مسلم بالخس والتركي — صورة غلاف الصفحة الرسمية على فيسبوك",
+  },
+  promoShanghai: {
+    src: "/images/facebook/promo-shanghai.jpg",
+    width: 960,
+    height: 960,
+    alt: "سندوتش شنجهاي من صفحة مسلم على فيسبوك — كبير 40 جنيه وأوي الكبير 55 جنيه",
+  },
+  promoBigShow: {
+    src: "/images/facebook/promo-big-show.jpg",
+    width: 960,
+    height: 960,
+    alt: "سندوتش بيج شو من صفحة مسلم على فيسبوك — 40 جنيه",
+  },
+  promoIskandar: {
+    src: "/images/facebook/promo-iskandar.jpg",
+    width: 960,
+    height: 960,
+    alt: "سندوتش اسكندر من صفحة مسلم على فيسبوك — كبير 39 جنيه وأوي الكبير 52 جنيه",
+  },
+  promoSeafoodTahina: {
+    src: "/images/facebook/promo-seafood-tahina.jpg",
+    width: 960,
+    height: 960,
+    alt: "سندوتش سي فود بالطحينة من صفحة مسلم على فيسبوك — كبير 63 جنيه وأوي الكبير 85 جنيه",
+  },
+  promoCottoFromage: {
+    src: "/images/facebook/promo-cotto-fromage.jpg",
+    width: 960,
+    height: 960,
+    alt: "سندوتش كوتلو فورماج من صفحة مسلم على فيسبوك — كبير 35 جنيه وأوي الكبير 50 جنيه",
+  },
+} satisfies Record<string, LocalImage>;
+
+export const facebookImageList = Object.values(facebookImages);
+
 const imageSizes = new Map<string, { width: number; height: number }>(
-  [...menuScans, ...restaurantImageList].map((image) => [
+  [...menuScans, ...restaurantImageList, ...facebookImageList].map((image) => [
     image.src,
     { width: image.width, height: image.height },
   ]),

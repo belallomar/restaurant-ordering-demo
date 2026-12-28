@@ -4,7 +4,11 @@ import {
   products,
 } from "@/lib/catalog/data";
 import { VARIANT_NAMES, VARIANT_SORT } from "@/lib/catalog/types";
-import { menuScans, restaurantImageList } from "@/lib/images";
+import {
+  facebookImageList,
+  menuScans,
+  restaurantImageList,
+} from "@/lib/images";
 
 describe("menu catalog", () => {
   it("has the ten expected categories with unique slugs", () => {
@@ -70,10 +74,15 @@ describe("menu catalog", () => {
 });
 
 describe("reference images", () => {
-  it("maps eleven menu pages and five restaurant photos", () => {
+  it("maps eleven menu pages, five restaurant photos, and six Facebook photos", () => {
     expect(menuScans).toHaveLength(11);
     expect(restaurantImageList).toHaveLength(5);
-    for (const image of [...menuScans, ...restaurantImageList]) {
+    expect(facebookImageList).toHaveLength(6);
+    for (const image of [
+      ...menuScans,
+      ...restaurantImageList,
+      ...facebookImageList,
+    ]) {
       expect(image.src.startsWith("/images/")).toBe(true);
       expect(image.width).toBeGreaterThan(0);
       expect(image.height).toBeGreaterThan(0);

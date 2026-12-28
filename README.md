@@ -185,12 +185,15 @@ See [Cash-only orders](docs/PAYMENTS.md) for the data flow and migration notes.
 
 ## Reference assets
 
-Only **16 of the stated 20 reference files were present in the supplied conversation**: 11 printed menu pages and 5 restaurant photos. All 16 are used unchanged in `public/images/`:
+Only **16 of the stated 20 supplied reference files were present**: 11 printed menu pages and 5 restaurant photos. All 16 are used unchanged in `public/images/`:
 
 - `public/images/menu/` — category artwork and the original-menu gallery.
 - `public/images/restaurant/` — hero, about, atmosphere, kids area, and food tray sections.
+- `public/images/facebook/` — 6 real images downloaded from the restaurant's public Facebook page (`@MouslimSandwich`): the cover photo (also used as the social share image) and 5 recent product posts. The product posts appear in the "from Facebook" gallery with their published captions and prices.
 
-No stock photography was substituted, and no product names, ingredients, or prices were invented. Four references were not available; if they are supplied later, add them to the appropriate folder and update `src/lib/images.ts` with their real dimensions and alt text. Automated tests enforce the current 16-file inventory and verify the recorded dimensions against the real files.
+No stock photography was substituted, and no product names, ingredients, or prices were invented. The Facebook posts are shown as source-attributed offers and are explicitly **not** added to the online catalog. Verified address, phone, email, branch phone list, and delivery hours live in `src/lib/business.ts`; delivery hours are labeled as delivery hours because the public Facebook page does not expose a weekday dine-in schedule without login.
+
+Automated tests enforce the current 22-file inventory (16 supplied + 6 Facebook), verify the recorded dimensions against the real files, and check the verified business constants.
 
 Some printed menu rows were obscured or unreadable; those rows were intentionally omitted instead of guessed.
 
@@ -216,6 +219,6 @@ The browser smoke suite is run manually before and after deployments; see
 ## Known limitations
 
 - Payment is cash on delivery or pickup only; there is no online payment gateway.
-- Delivery radius and opening hours are informational, not geographically enforced.
+- Delivery radius and delivery hours are informational, not geographically enforced. Delivery hours and branch phone numbers come from the restaurant's public Facebook posts and may change.
 - Order notifications are in-app only; no email/SMS/WhatsApp dispatch.
 - Rate limiting is expected at the hosting/WAF layer; no application-level limiter ships in this demo.

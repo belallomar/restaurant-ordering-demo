@@ -1,7 +1,11 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
-import { menuScans, restaurantImageList } from "@/lib/images";
+import {
+  facebookImageList,
+  menuScans,
+  restaurantImageList,
+} from "@/lib/images";
 
 function readImageSize(path: string): { width: number; height: number } {
   const buffer = readFileSync(path);
@@ -69,7 +73,7 @@ function walk(dir: string): string[] {
 }
 
 describe("supplied image files", () => {
-  it("contains exactly the sixteen supplied files, unchanged in count", () => {
+  it("contains exactly the sixteen supplied files plus six Facebook page files", () => {
     const files = walk(join(process.cwd(), "public", "images")).map((file) =>
       relative(join(process.cwd(), "public", "images"), file).replaceAll(
         "\\",
@@ -78,6 +82,12 @@ describe("supplied image files", () => {
     );
     expect(files.sort()).toEqual(
       [
+        "facebook/cover-sandwich.jpg",
+        "facebook/promo-big-show.jpg",
+        "facebook/promo-cotto-fromage.jpg",
+        "facebook/promo-iskandar.jpg",
+        "facebook/promo-seafood-tahina.jpg",
+        "facebook/promo-shanghai.jpg",
         "menu/01-burgers.jpg",
         "menu/02-chicken.jpg",
         "menu/03-meat.jpg",
@@ -99,7 +109,11 @@ describe("supplied image files", () => {
   });
 
   it("records the real dimensions of every mapped image", () => {
-    for (const image of [...menuScans, ...restaurantImageList]) {
+    for (const image of [
+      ...menuScans,
+      ...restaurantImageList,
+      ...facebookImageList,
+    ]) {
       const file = join(process.cwd(), "public", image.src);
       const size = readImageSize(file);
       expect(size, image.src).toEqual({
@@ -109,8 +123,12 @@ describe("supplied image files", () => {
     }
   });
 
-  it("keeps every supplied file large enough for production use", () => {
-    for (const image of [...menuScans, ...restaurantImageList]) {
+  it("keeps every mapped file large enough for production use", () => {
+    for (const image of [
+      ...menuScans,
+      ...restaurantImageList,
+      ...facebookImageList,
+    ]) {
       const file = join(process.cwd(), "public", image.src);
       expect(statSync(file).size, image.src).toBeGreaterThan(20_000);
     }

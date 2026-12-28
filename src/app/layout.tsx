@@ -1,7 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import { CartProvider } from "@/components/cart/cart-provider";
+import { facebookImages } from "@/lib/images";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
+
+const socialImage = {
+  url: facebookImages.cover.src,
+  width: facebookImages.cover.width,
+  height: facebookImages.cover.height,
+  alt: "ساندوتش دجاج مقرمش من مسلم",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -18,15 +26,16 @@ export const metadata: Metadata = {
     description:
       "منيو مسلم كامل أونلاين. اطلب برجر، دجاج، لحوم وسي فود من مطعم مسلم.",
     type: "website",
+    siteName: "مسلم",
     locale: "ar_EG",
-    images: [
-      {
-        url: "/images/restaurant/01-storefront.jpg",
-        width: 684,
-        height: 795,
-        alt: "واجهة مطعم مسلم",
-      },
-    ],
+    images: [socialImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "مسلم | منيو وطلب أونلاين",
+    description:
+      "منيو مسلم كامل أونلاين. اطلب برجر، دجاج، لحوم وسي فود من مطعم مسلم.",
+    images: [socialImage],
   },
   icons: {
     icon: "/icon.svg",

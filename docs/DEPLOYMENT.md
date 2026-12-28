@@ -117,7 +117,8 @@ Browser smoke tests are intentionally manual because they need Python Playwright
 ## 6. Post-deploy checklist
 
 - [ ] `npm run test:e2e:deployed` reports 0 failures and 0 errors.
-- [ ] Home page loads the five venue photos and eleven menu pages.
+- [ ] Home page loads the five venue photos, eleven menu pages, and five Facebook promo posts; `/about` shows the verified contact details, branch phone numbers, and Facebook gallery.
+- [ ] Social share metadata uses the Facebook cover image (`/images/facebook/cover-sandwich.jpg`).
 - [ ] `/menu` lists 10 categories and 68 products with Arabic prices and sizes.
 - [ ] `/menu/original` opens every supplied scan.
 - [ ] Registration sends/accepts confirmation according to project settings.
