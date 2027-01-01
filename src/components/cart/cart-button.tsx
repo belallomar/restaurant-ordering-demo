@@ -12,7 +12,7 @@ export function CartButton({ className }: { className?: string }) {
     <Link
       href="/cart"
       className={cn(
-        "relative inline-flex size-11 items-center justify-center rounded-full border border-forest-900/10 bg-white text-forest-950 transition hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600",
+        "relative inline-flex size-11 items-center justify-center rounded-full border border-forest-900/10 bg-white text-forest-950 transition hover:bg-cream",
         className,
       )}
       aria-label={
@@ -23,7 +23,7 @@ export function CartButton({ className }: { className?: string }) {
     >
       <ShoppingBag className="size-5" aria-hidden="true" />
       {hydrated && itemCount > 0 && (
-        <span className="absolute -left-1 -top-1 grid min-w-5 place-items-center rounded-full bg-brand-500 px-1 text-[0.65rem] font-black leading-5 text-white">
+        <span className="absolute -end-1 -top-1 grid min-w-5 place-items-center rounded-full bg-accent px-1 text-xs font-black leading-5 text-on-accent">
           {itemCount}
         </span>
       )}

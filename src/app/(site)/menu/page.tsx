@@ -12,6 +12,9 @@ export const metadata: Metadata = {
   title: "المنيو",
   description:
     "تصفح منيو مسلم: برجر، دجاج، لحوم، كبدة، أسماك، وجبات مسلم، وجبات الربع، أطفال، جانبية، كومبو وحلويات.",
+  alternates: {
+    canonical: "/menu",
+  },
 };
 
 export const dynamic = "force-dynamic";
@@ -43,22 +46,23 @@ export default async function MenuPage({ searchParams }: MenuPageProps) {
   return (
     <>
       <section className="brand-pattern relative overflow-hidden bg-forest-950 py-14 text-white sm:py-16">
-        <div className="absolute -left-20 top-0 size-72 rounded-full bg-brand-500/20 blur-3xl" />
+        <div className="absolute -start-20 top-0 size-72 rounded-full bg-brand-500/20 blur-3xl" />
         <div className="container-page relative">
-          <p className="text-xs font-black tracking-[0.25em] text-brand-300">
+          <p
+            className="text-xs font-black tracking-[0.25em] text-brand-200"
+            dir="ltr"
+          >
             MOUSLIM MENU
           </p>
           <div className="mt-3 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
-              <h1 className="text-4xl font-black leading-tight sm:text-5xl">
-                منيو مسلم
-              </h1>
-              <p className="mt-4 text-sm leading-8 text-white/65 sm:text-base">
+              <h1 className="text-h1 font-black">منيو مسلم</h1>
+              <p className="measure mt-4 text-lead text-white/80">
                 كل الأقسام والأسعار في مكان واحد. اختار القسم أو ابحث باسم
                 الطبق، وافتح المنتج تشوف أحجامه وتفاصيله.
               </p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-sm text-white/70">
+            <div className="rounded-2xl border border-white/15 bg-white/5 px-5 py-4 text-sm text-white/85">
               <span className="font-black text-white">
                 {catalog.products.length}
               </span>{" "}
@@ -69,6 +73,7 @@ export default async function MenuPage({ searchParams }: MenuPageProps) {
           <form
             action="/menu"
             method="get"
+            role="search"
             className="mt-8 flex max-w-2xl flex-col gap-3 rounded-[1.5rem] bg-white/10 p-2.5 backdrop-blur-sm sm:flex-row"
           >
             <label htmlFor="menu-search" className="sr-only">
@@ -76,7 +81,7 @@ export default async function MenuPage({ searchParams }: MenuPageProps) {
             </label>
             <div className="relative flex-1">
               <Search
-                className="pointer-events-none absolute right-4 top-1/2 size-5 -translate-y-1/2 text-forest-900/40"
+                className="pointer-events-none absolute end-4 top-1/2 size-5 -translate-y-1/2 text-forest-900/60"
                 aria-hidden="true"
               />
               <input
@@ -85,7 +90,7 @@ export default async function MenuPage({ searchParams }: MenuPageProps) {
                 type="search"
                 defaultValue={query}
                 placeholder="ابحث باسم الطبق أو القسم..."
-                className={cn(inputClasses, "border-transparent py-3 pr-12")}
+                className={cn(inputClasses, "border-transparent pe-12")}
               />
             </div>
             <button type="submit" className={buttonPrimary}>
@@ -94,7 +99,7 @@ export default async function MenuPage({ searchParams }: MenuPageProps) {
             {query && (
               <Link
                 href="/menu"
-                className="inline-flex items-center justify-center gap-1 rounded-full px-4 py-3 text-sm font-bold text-white/75 transition hover:bg-white/10 hover:text-white"
+                className="inline-flex min-h-11 items-center justify-center gap-1 rounded-full px-4 py-3 text-sm font-bold text-white/80 transition hover:bg-white/10 hover:text-white"
               >
                 <X className="size-4" aria-hidden="true" />
                 مسح
@@ -105,17 +110,17 @@ export default async function MenuPage({ searchParams }: MenuPageProps) {
       </section>
 
       {!normalized && (
-        <div className="sticky top-[4.75rem] z-30 border-b border-forest-900/10 bg-cream/95 backdrop-blur-xl">
+        <div className="sticky top-[var(--header-height)] z-30 border-b border-forest-900/10 bg-cream/95 backdrop-blur-xl">
           <div className="container-page">
             <nav
-              className="hide-scrollbar flex gap-2 overflow-x-auto py-3"
+              className="hide-scrollbar flex gap-2 overflow-x-auto py-2.5"
               aria-label="أقسام المنيو"
             >
               {catalog.categories.map((category) => (
                 <Link
                   key={category.slug}
                   href={`#${category.slug}`}
-                  className="shrink-0 rounded-full border border-forest-900/10 bg-white px-4 py-2 text-sm font-bold text-forest-900/70 transition hover:border-brand-300 hover:text-brand-700"
+                  className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-forest-900/10 bg-white px-4 py-2 text-sm font-bold text-forest-900/80 transition hover:border-brand-300 hover:text-brand-700"
                 >
                   {category.name}
                 </Link>
@@ -130,17 +135,17 @@ export default async function MenuPage({ searchParams }: MenuPageProps) {
           <section aria-labelledby="search-results-heading">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="text-xs font-black tracking-[0.2em] text-brand-600">
+                <p className="text-xs font-black text-brand-700">
                   نتائج البحث
                 </p>
                 <h2
                   id="search-results-heading"
-                  className="mt-2 text-2xl font-black text-forest-950 sm:text-3xl"
+                  className="mt-2 text-h2 font-black text-forest-950"
                 >
                   «{query}»
                 </h2>
               </div>
-              <p className="text-sm text-forest-900/55">
+              <p className="text-sm text-forest-900/70">
                 {filteredProducts.length} نتيجة
               </p>
             </div>
@@ -162,7 +167,7 @@ export default async function MenuPage({ searchParams }: MenuPageProps) {
                 <p className="text-lg font-black text-forest-950">
                   مفيش نتائج لـ «{query}»
                 </p>
-                <p className="mt-2 text-sm text-forest-900/55">
+                <p className="mt-2 text-base text-forest-900/70">
                   جرّب اسم تاني، أو ارجع لكل المنيو.
                 </p>
                 <Link href="/menu" className={`${buttonPrimary} mt-6`}>
@@ -206,16 +211,16 @@ export default async function MenuPage({ searchParams }: MenuPageProps) {
                       <div>
                         <h2
                           id={`${category.slug}-heading`}
-                          className="text-2xl font-black text-forest-950"
+                          className="text-h3 font-black text-forest-950"
                         >
                           {category.name}
                         </h2>
-                        <p className="mt-1 text-sm text-forest-900/55">
+                        <p className="mt-1 text-base leading-7 text-forest-900/75">
                           {category.description}
                         </p>
                       </div>
                     </div>
-                    <span className="w-fit rounded-full bg-forest-900/5 px-3 py-1.5 text-xs font-bold text-forest-900/60">
+                    <span className="w-fit rounded-full bg-forest-900/5 px-3 py-1.5 text-xs font-bold text-forest-900/70">
                       {categoryProducts.length} صنف
                     </span>
                   </div>

@@ -34,7 +34,7 @@ export default async function RegisterPage({
       footer={
         <p>
           عندك سؤال قبل التسجيل؟{" "}
-          <Link href="/about" className="font-black text-brand-700 hover:underline">
+          <Link href="/about" className="inline-flex min-h-11 items-center font-black text-brand-700 underline-offset-4 hover:underline">
             اعرف أكثر عن مسلم
           </Link>
         </p>

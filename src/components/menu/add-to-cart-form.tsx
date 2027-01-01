@@ -59,10 +59,10 @@ export function AddToCartForm({ product, categoryName }: AddToCartFormProps) {
               <label
                 key={variant.slug}
                 className={cn(
-                  "relative flex cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 px-4 py-3.5 text-sm transition",
+                  "relative flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 px-4 py-3.5 text-base transition focus-within:outline-[3px] focus-within:outline-offset-[3px] focus-within:outline-focus",
                   variantSlug === variant.slug
-                    ? "border-brand-500 bg-brand-50 text-forest-950 shadow-sm"
-                    : "border-forest-900/10 bg-white text-forest-900/70 hover:border-forest-900/20",
+                    ? "border-brand-700 bg-brand-50 text-forest-950 shadow-sm"
+                    : "border-forest-900/10 bg-white text-forest-900/80 hover:border-forest-900/25",
                 )}
               >
                 <input
@@ -76,7 +76,12 @@ export function AddToCartForm({ product, categoryName }: AddToCartFormProps) {
                   }}
                   className="sr-only"
                 />
-                <span className="font-black">{variant.name}</span>
+                <span className="inline-flex items-center gap-2 font-black">
+                  {variantSlug === variant.slug && (
+                    <Check className="size-4 text-brand-700" aria-hidden="true" />
+                  )}
+                  {variant.name}
+                </span>
                 <span className="font-bold text-brand-700">
                   {formatMoney(variant.price)}
                 </span>
@@ -88,7 +93,7 @@ export function AddToCartForm({ product, categoryName }: AddToCartFormProps) {
 
       <div className="flex flex-col gap-4 rounded-[1.75rem] border border-forest-900/10 bg-cream/70 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-xs font-bold text-forest-900/50">السعر</p>
+          <p className="text-sm font-bold text-forest-900/70">السعر</p>
           <p className="mt-0.5 text-2xl font-black text-forest-950">
             {formatMoney(unitPrice)}
           </p>
@@ -153,7 +158,7 @@ export function AddToCartForm({ product, categoryName }: AddToCartFormProps) {
         )}
       </div>
 
-      <p className="text-xs leading-6 text-forest-900/45">
+      <p className="text-base leading-7 text-forest-900/75">
         الدفع كاش عند الاستلام أو التوصيل. السعر النهائي بيتحدد من بيانات
         المنيو على السيرفر وقت تأكيد الطلب.
       </p>

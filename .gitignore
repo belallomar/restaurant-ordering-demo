@@ -4,6 +4,7 @@ out/
 .vercel/
 coverage/
 e2e/artifacts/
+site-qa-output/
 *.tsbuildinfo
 
 .env

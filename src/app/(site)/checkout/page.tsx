@@ -18,11 +18,11 @@ export default async function CheckoutPage() {
     return (
       <div className="container-page py-16">
         <div className="mx-auto max-w-xl rounded-[2rem] border border-amber-200 bg-amber-50 p-8 text-center">
-          <AlertTriangle className="mx-auto size-10 text-amber-600" aria-hidden="true" />
-          <h1 className="mt-4 text-2xl font-black text-forest-950">
+          <AlertTriangle className="mx-auto size-10 text-amber-700" aria-hidden="true" />
+          <h1 className="mt-4 text-h2 font-black text-forest-950">
             إتمام الطلب غير مهيأ
           </h1>
-          <p className="mt-2 text-sm leading-7 text-forest-900/60">
+          <p className="mt-2 text-base leading-7 text-forest-900/70">
             أضف إعدادات Supabase في متغيرات البيئة لتشغيل الحسابات والطلبات.
             راجع <code className="font-mono">.env.example</code> وREADME.
           </p>
@@ -41,22 +41,28 @@ export default async function CheckoutPage() {
 
   return (
     <div className="container-page py-10 sm:py-14">
-      <nav className="flex flex-wrap items-center gap-2 text-xs font-bold text-forest-900/50">
-        <Link href="/cart" className="transition hover:text-brand-600">
+      <nav
+        aria-label="مسار التنقل"
+        className="flex flex-wrap items-center gap-1 text-xs font-bold text-forest-900/70"
+      >
+        <Link
+          href="/cart"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 transition hover:text-brand-700"
+        >
           السلة
         </Link>
         <span aria-hidden="true">/</span>
-        <span className="text-forest-950">إتمام الطلب</span>
+        <span className="text-forest-950" aria-current="page">
+          إتمام الطلب
+        </span>
       </nav>
 
       <div className="mt-4">
-        <p className="text-xs font-black tracking-[0.22em] text-brand-600">
-          كله جاهز؟
-        </p>
-        <h1 className="mt-2 text-3xl font-black text-forest-950 sm:text-4xl">
+        <p className="text-xs font-black text-brand-700">كله جاهز؟</p>
+        <h1 className="mt-2 text-h1 font-black text-forest-950">
           إتمام الطلب
         </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-7 text-forest-900/55">
+        <p className="measure mt-2 text-base leading-7 text-forest-900/70">
           راجع بياناتك، اختار توصيل أو استلام، وسيبلنا ملاحظاتك. الطلب
           هيتسجل فورًا ويوصل لفريق المطعم، والدفع كاش عند الاستلام أو
           التوصيل.

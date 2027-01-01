@@ -32,6 +32,9 @@ export const metadata: Metadata = {
   title: "عن مسلم",
   description:
     "تعرّف على مطعم مسلم: المكان، الصالة وركن الأطفال، بيانات التواصل والفروع، عروض صفحة فيسبوك، ومنيو البرجر والدجاج والسي فود.",
+  alternates: {
+    canonical: "/about",
+  },
 };
 
 const values = [
@@ -81,13 +84,11 @@ export default function AboutPage() {
           <div className="absolute inset-0 bg-gradient-to-l from-forest-950 via-forest-950/75 to-forest-950/35" />
         </div>
         <div className="container-page relative py-20 sm:py-28">
-          <p className="text-xs font-black tracking-[0.25em] text-brand-300">
-            عن مسلم
-          </p>
-          <h1 className="mt-3 max-w-3xl text-4xl font-black leading-tight sm:text-5xl lg:text-6xl">
+          <p className="text-xs font-black text-brand-200">عن مسلم</p>
+          <h1 className="mt-3 max-w-3xl text-h1 font-black">
             المنيو كبير... والمكان معمول لللمة.
           </h1>
-          <p className="mt-5 max-w-2xl text-sm leading-8 text-white/70 sm:text-base">
+          <p className="measure mt-5 text-lead text-white/80">
             مسلم جمع لك أقسام المنيو اللي بتحبها في مكان واحد: برجر، دجاج،
             لحوم، كبدة، أسماك، وجبات أطفال وحلويات. والموقع نفسه فيه صالة،
             وكمان ركن أطفال أُعلن عنه لفرع سيدي بشر على صفحة فيسبوك، عشان
@@ -98,7 +99,10 @@ export default function AboutPage() {
               اطلب من المنيو
               <ArrowLeft className="size-4" aria-hidden="true" />
             </Link>
-            <Link href="/menu/original" className={buttonSecondary}>
+            <Link
+              href="/menu/original"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-3 text-sm font-extrabold text-white transition hover:bg-white/15"
+            >
               شوف المنيو الأصلي
             </Link>
           </div>
@@ -117,7 +121,7 @@ export default function AboutPage() {
                 className="object-cover"
               />
             </div>
-            <div className="absolute -bottom-6 left-4 hidden w-48 overflow-hidden rounded-2xl border-4 border-white shadow-xl sm:block">
+            <div className="absolute -bottom-6 start-4 hidden w-48 overflow-hidden rounded-2xl border-4 border-white shadow-xl sm:block">
               <Image
                 src={restaurantImages.tray.src}
                 alt={restaurantImages.tray.alt}
@@ -135,7 +139,7 @@ export default function AboutPage() {
               title="واجهة بتعرفها من بعيد."
               description="الشعار البرتقالي والأخضر، الصالة اللي فيها جلسات خشب وطوب، وركن الأطفال — كل ده جزء من هوية مسلم."
             />
-            <div className="mt-6 space-y-4 text-sm leading-8 text-forest-900/65 sm:text-base">
+            <div className="measure mt-6 space-y-4 text-base leading-8 text-forest-900/70">
               <p>
                 الصور هنا من الفرع نفسه: الواجهة، الصالة الداخلية، جلسات
                 الطوب، صينية الطلبات، وركن الألعاب. مفيش صور بديلة أو
@@ -159,23 +163,25 @@ export default function AboutPage() {
           <SectionHeading
             eyebrow="تجربة مسلم"
             title="أربع حاجات بنركز عليها."
-            align="center"
           />
-          <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-9 grid gap-x-10 gap-y-7 sm:grid-cols-2">
             {values.map((value) => (
               <div
                 key={value.title}
-                className="rounded-[1.5rem] border border-forest-900/10 bg-cream/60 p-5"
+                className="flex items-start gap-4 border-t border-forest-900/10 pt-5"
               >
-                <span className="grid size-11 place-items-center rounded-2xl bg-brand-500 text-white">
-                  <value.icon className="size-5" aria-hidden="true" />
-                </span>
-                <h3 className="mt-4 text-base font-black text-forest-950">
-                  {value.title}
-                </h3>
-                <p className="mt-2 text-xs leading-6 text-forest-900/55">
-                  {value.text}
-                </p>
+                <value.icon
+                  className="mt-0.5 size-5 shrink-0 text-brand-700"
+                  aria-hidden="true"
+                />
+                <div>
+                  <h3 className="text-lg font-black text-forest-950">
+                    {value.title}
+                  </h3>
+                  <p className="measure mt-1.5 text-base leading-8 text-forest-900/75">
+                    {value.text}
+                  </p>
+                </div>
               </div>
             ))}
           </div>
@@ -215,7 +221,7 @@ export default function AboutPage() {
                       : "h-56 w-full object-cover sm:h-64"
                   }
                 />
-                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-forest-950/85 to-transparent px-4 pb-3 pt-10 text-sm font-bold text-white">
+                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-forest-950/90 to-transparent px-4 pb-3 pt-10 text-sm font-bold text-white">
                   {image.alt}
                 </figcaption>
               </figure>
@@ -236,20 +242,20 @@ export default function AboutPage() {
           />
           <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <article className="flex flex-col rounded-[1.5rem] border border-forest-900/10 bg-cream/60 p-5">
-              <span className="grid size-11 place-items-center rounded-2xl bg-brand-500 text-white">
+              <span className="grid size-11 place-items-center rounded-2xl bg-brand-700 text-white">
                 <MapPin className="size-5" aria-hidden="true" />
               </span>
               <h3 className="mt-4 text-base font-black text-forest-950">
                 العنوان
               </h3>
-              <p className="mt-2 text-sm leading-7 text-forest-900/65">
+              <p className="mt-2 text-base leading-8 text-forest-900/75">
                 {businessContact.address}
               </p>
               <a
                 href={businessContact.mapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 inline-flex w-fit items-center gap-1.5 text-sm font-black text-brand-600 transition hover:text-brand-700"
+                className="mt-2 inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-black text-brand-700 transition hover:text-brand-800"
               >
                 افتح الموقع على الخريطة
                 <ExternalLink className="size-4" aria-hidden="true" />
@@ -257,7 +263,7 @@ export default function AboutPage() {
             </article>
 
             <article className="flex flex-col rounded-[1.5rem] border border-forest-900/10 bg-cream/60 p-5">
-              <span className="grid size-11 place-items-center rounded-2xl bg-brand-500 text-white">
+              <span className="grid size-11 place-items-center rounded-2xl bg-brand-700 text-white">
                 <Phone className="size-5" aria-hidden="true" />
               </span>
               <h3 className="mt-4 text-base font-black text-forest-950">
@@ -266,17 +272,17 @@ export default function AboutPage() {
               <a
                 href={telHref(businessContact.phoneDisplay)}
                 dir="ltr"
-                className="mt-2 w-fit text-xl font-black text-forest-950 transition hover:text-brand-600"
+                className="mt-1 inline-flex min-h-11 w-fit items-center text-xl font-black text-forest-950 transition hover:text-brand-700"
               >
                 {businessContact.phoneDisplay}
               </a>
-              <p className="mt-2 text-xs leading-6 text-forest-900/55">
+              <p className="mt-1 text-sm leading-7 text-forest-900/75">
                 {businessContact.phoneNote}
               </p>
             </article>
 
             <article className="flex flex-col rounded-[1.5rem] border border-forest-900/10 bg-cream/60 p-5">
-              <span className="grid size-11 place-items-center rounded-2xl bg-brand-500 text-white">
+              <span className="grid size-11 place-items-center rounded-2xl bg-brand-700 text-white">
                 <Mail className="size-5" aria-hidden="true" />
               </span>
               <h3 className="mt-4 text-base font-black text-forest-950">
@@ -285,14 +291,14 @@ export default function AboutPage() {
               <a
                 href={`mailto:${businessContact.email}`}
                 dir="ltr"
-                className="mt-2 w-fit break-all text-base font-black text-forest-950 transition hover:text-brand-600"
+                className="mt-1 inline-flex min-h-11 w-fit items-center break-all text-base font-black text-forest-950 transition hover:text-brand-700"
               >
                 {businessContact.email}
               </a>
             </article>
 
             <article className="flex flex-col rounded-[1.5rem] border border-forest-900/10 bg-cream/60 p-5">
-              <span className="grid size-11 place-items-center rounded-2xl bg-brand-500 text-white">
+              <span className="grid size-11 place-items-center rounded-2xl bg-brand-700 text-white">
                 <Clock className="size-5" aria-hidden="true" />
               </span>
               <h3 className="mt-4 text-base font-black text-forest-950">
@@ -301,26 +307,26 @@ export default function AboutPage() {
               <p className="mt-2 text-base font-black leading-7 text-forest-950">
                 {businessContact.deliveryHours}
               </p>
-              <p className="mt-2 text-xs leading-6 text-forest-900/55">
+              <p className="mt-2 text-sm leading-7 text-forest-900/75">
                 {businessContact.deliveryHoursNote}
               </p>
             </article>
 
             <article className="flex flex-col rounded-[1.5rem] border border-forest-900/10 bg-cream/60 p-5">
-              <span className="grid size-11 place-items-center rounded-2xl bg-brand-500 text-white">
+              <span className="grid size-11 place-items-center rounded-2xl bg-brand-700 text-white">
                 <Facebook className="size-5" aria-hidden="true" />
               </span>
               <h3 className="mt-4 text-base font-black text-forest-950">
                 فيسبوك
               </h3>
-              <p className="mt-2 text-sm font-black leading-7 text-forest-950">
+              <p className="mt-2 text-base font-black leading-7 text-forest-950">
                 {facebookPageName}
               </p>
               <a
                 href={facebookUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 inline-flex w-fit items-center gap-1.5 text-sm font-black text-brand-600 transition hover:text-brand-700"
+                className="mt-1 inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-black text-brand-700 transition hover:text-brand-800"
               >
                 زيارة الصفحة الرسمية
                 <ExternalLink className="size-4" aria-hidden="true" />
@@ -328,20 +334,20 @@ export default function AboutPage() {
             </article>
 
             <article className="flex flex-col rounded-[1.5rem] border border-forest-900/10 bg-cream/60 p-5">
-              <span className="grid size-11 place-items-center rounded-2xl bg-brand-500 text-white">
+              <span className="grid size-11 place-items-center rounded-2xl bg-brand-700 text-white">
                 <Store className="size-5" aria-hidden="true" />
               </span>
               <h3 className="mt-4 text-base font-black text-forest-950">
                 معلومات الصفحة
               </h3>
-              <ul className="mt-2 space-y-1.5 text-sm leading-7 text-forest-900/65">
+              <ul className="mt-2 space-y-1.5 text-base leading-8 text-forest-900/75">
                 <li>التصنيف: {businessContact.category}</li>
                 <li>نطاق الخدمة: {businessContact.serviceArea}</li>
                 <li>الخدمات المعلنة: {businessContact.services}</li>
               </ul>
             </article>
           </div>
-          <p className="mt-5 text-xs leading-6 text-forest-900/50">
+          <p className="measure mt-5 text-base leading-8 text-forest-900/75">
             {businessSourceNote}
           </p>
         </div>
@@ -361,7 +367,7 @@ export default function AboutPage() {
                 className="flex flex-col rounded-[1.5rem] border border-forest-900/10 bg-white p-5 shadow-[0_18px_45px_-35px_rgba(11,61,40,0.5)]"
               >
                 <h3 className="flex items-center gap-2.5 text-lg font-black text-forest-950">
-                  <span className="grid size-9 place-items-center rounded-xl bg-brand-500 text-white">
+                  <span className="grid size-9 place-items-center rounded-xl bg-brand-700 text-white">
                     <Store className="size-5" aria-hidden="true" />
                   </span>
                   {branch.name}
@@ -372,7 +378,7 @@ export default function AboutPage() {
                       <a
                         href={telHref(phone)}
                         dir="ltr"
-                        className="inline-flex items-center gap-2 rounded-full bg-cream px-3.5 py-2 text-sm font-bold text-forest-900 transition hover:bg-brand-500 hover:text-white"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-full bg-cream px-4 py-2 text-sm font-bold text-forest-900 transition hover:bg-accent hover:text-on-accent"
                       >
                         <Phone className="size-3.5" aria-hidden="true" />
                         {phone}
@@ -381,7 +387,7 @@ export default function AboutPage() {
                   ))}
                 </ul>
                 {branch.note && (
-                  <p className="mt-4 rounded-xl bg-cream px-3.5 py-2.5 text-xs leading-6 text-forest-900/60">
+                  <p className="mt-4 rounded-xl bg-cream px-3.5 py-3 text-base leading-7 text-forest-900/75">
                     {branch.note}
                   </p>
                 )}
@@ -419,13 +425,11 @@ export default function AboutPage() {
       <section className="brand-pattern relative overflow-hidden bg-forest-950 py-16 text-white sm:py-20">
         <div className="container-page grid items-center gap-10 lg:grid-cols-2">
           <div>
-            <p className="text-xs font-black tracking-[0.25em] text-brand-300">
-              المنيو الأصلي
-            </p>
-            <h2 className="mt-2 text-3xl font-black leading-tight sm:text-4xl">
+            <p className="text-xs font-black text-brand-200">المنيو الأصلي</p>
+            <h2 className="mt-2 text-h2 font-black">
               الأكل اللي شوفته في الصور... موجود في المنيو.
             </h2>
-            <p className="mt-4 text-sm leading-8 text-white/65">
+            <p className="measure mt-4 text-base leading-8 text-white/80">
               من البرجر والدجاج لحد الأسماك والوجبات والحلويات، كل قسم له
               صفحة أصلية تقدر تراجعها. الأسعار والأحجام المنشورة في الموقع
               مأخوذة من نفس الصفحات، والصفحات اللي فيها أسعار غير واضحة
@@ -457,11 +461,9 @@ export default function AboutPage() {
 
       <section className="container-page py-16">
         <div className="flex flex-col items-center gap-4 rounded-[2rem] border border-forest-900/10 bg-white p-8 text-center sm:p-12">
-          <Flame className="size-9 text-brand-600" aria-hidden="true" />
-          <h2 className="text-2xl font-black text-forest-950 sm:text-3xl">
-            جاهز تجرب؟
-          </h2>
-          <p className="max-w-xl text-sm leading-7 text-forest-900/55">
+          <Flame className="size-9 text-brand-700" aria-hidden="true" />
+          <h2 className="text-h2 font-black text-forest-950">جاهز تجرب؟</h2>
+          <p className="measure text-base leading-7 text-forest-900/70">
             اختار من المنيو، أكّد طلبك، وتابعه من حسابك. الدفع كاش عند
             الاستلام أو التوصيل.
           </p>

@@ -63,7 +63,7 @@ export function LoginForm({ configured, next }: LoginFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {!configured && (
-        <div className="flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs leading-6 text-amber-900">
+        <div className="flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-base leading-7 text-amber-900">
           <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <p>
             نسخة العرض محتاجة إعدادات Supabase لتشغيل الحسابات. راجع{" "}
@@ -75,7 +75,7 @@ export function LoginForm({ configured, next }: LoginFormProps) {
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-2xl border border-red-200 bg-red-50 p-4 text-xs leading-6 text-red-800"
+          className="flex items-start gap-2 rounded-2xl border border-red-200 bg-red-50 p-4 text-base leading-7 text-red-800"
         >
           <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <p>{error}</p>
@@ -127,11 +127,11 @@ export function LoginForm({ configured, next }: LoginFormProps) {
         {loading ? "جاري الدخول..." : "تسجيل الدخول"}
       </button>
 
-      <p className="text-center text-xs text-forest-900/45">
+      <p className="text-center text-sm leading-7 text-forest-900/70">
         لسه معندكش حساب؟{" "}
         <Link
           href={`/register${next !== "/account" ? `?next=${encodeURIComponent(next)}` : ""}`}
-          className="font-black text-brand-700 hover:underline"
+          className="inline-flex min-h-11 items-center font-black text-brand-700 underline-offset-4 hover:underline"
         >
           أنشئ حساب جديد
         </Link>

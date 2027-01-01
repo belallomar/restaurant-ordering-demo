@@ -10,6 +10,9 @@ import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
 import { businessContact, facebookUrl, telHref } from "@/lib/business";
 
+const footerLink =
+  "inline-flex min-h-11 min-w-11 items-center rounded-md transition hover:text-white";
+
 export function SiteFooter() {
   return (
     <footer className="brand-pattern bg-forest-950 text-white">
@@ -17,66 +20,60 @@ export function SiteFooter() {
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.25fr_0.7fr_1.05fr_0.95fr]">
           <div>
             <BrandLogo variant="light" />
-            <p className="mt-5 max-w-sm text-sm leading-7 text-white/65">
+            <p className="measure mt-5 text-base leading-7 text-white/75">
               منيو مسلم كامل أونلاين: برجر، دجاج، لحوم، سي فود، وجبات أطفال
               وحلويات. اطلب واستلم من الفرع أو خليها توصلك.
             </p>
-            <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-white/70">
+            <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-bold text-white/85">
               <ShieldCheck className="size-4 text-flame" aria-hidden="true" />
               الدفع كاش عند الاستلام أو التوصيل
             </p>
           </div>
 
-          <div>
+          <nav aria-label="روابط سريعة">
             <h2 className="text-sm font-black text-white">روابط سريعة</h2>
-            <ul className="mt-4 space-y-3 text-sm text-white/65">
+            <ul className="mt-3 space-y-1 text-base text-white/80">
               <li>
-                <Link href="/menu" className="transition hover:text-white">
+                <Link href="/menu" className={footerLink}>
                   المنيو
                 </Link>
               </li>
               <li>
-                <Link
-                  href="/menu/original"
-                  className="transition hover:text-white"
-                >
+                <Link href="/menu/original" className={footerLink}>
                   صور المنيو الأصلي
                 </Link>
               </li>
               <li>
-                <Link href="/about" className="transition hover:text-white">
+                <Link href="/about" className={footerLink}>
                   عن مسلم
                 </Link>
               </li>
               <li>
-                <Link href="/cart" className="transition hover:text-white">
+                <Link href="/cart" className={footerLink}>
                   السلة
                 </Link>
               </li>
               <li>
-                <Link
-                  href="/account/orders"
-                  className="transition hover:text-white"
-                >
+                <Link href="/account/orders" className={footerLink}>
                   متابعة الطلبات
                 </Link>
               </li>
             </ul>
-          </div>
+          </nav>
 
           <div>
             <h2 className="text-sm font-black text-white">الفرع والتواصل</h2>
-            <ul className="mt-4 space-y-3.5 text-sm text-white/65">
+            <ul className="mt-3 space-y-2 text-base text-white/80">
               <li className="flex items-start gap-2.5">
                 <MapPin
-                  className="mt-0.5 size-4 shrink-0 text-flame"
+                  className="mt-3 size-4 shrink-0 text-flame"
                   aria-hidden="true"
                 />
                 <a
                   href={businessContact.mapUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="leading-6 transition hover:text-white"
+                  className="inline-flex min-h-11 items-center leading-6 transition hover:text-white"
                 >
                   {businessContact.address}
                 </a>
@@ -89,7 +86,7 @@ export function SiteFooter() {
                 <a
                   href={telHref(businessContact.phoneDisplay)}
                   dir="ltr"
-                  className="inline-block font-bold text-white transition hover:text-brand-300"
+                  className="inline-flex min-h-11 items-center font-bold text-white transition hover:text-brand-200"
                 >
                   {businessContact.phoneDisplay}
                 </a>
@@ -102,19 +99,19 @@ export function SiteFooter() {
                 <a
                   href={`mailto:${businessContact.email}`}
                   dir="ltr"
-                  className="inline-block break-all transition hover:text-white"
+                  className="inline-flex min-h-11 items-center break-all transition hover:text-white"
                 >
                   {businessContact.email}
                 </a>
               </li>
               <li className="flex items-start gap-2.5">
                 <Clock
-                  className="mt-0.5 size-4 shrink-0 text-flame"
+                  className="mt-3 size-4 shrink-0 text-flame"
                   aria-hidden="true"
                 />
-                <span className="leading-6">
+                <span className="py-2 leading-6">
                   التوصيل {businessContact.deliveryHours}
-                  <span className="mt-0.5 block text-[0.7rem] leading-5 text-white/40">
+                  <span className="mt-0.5 block text-xs leading-5 text-white/65">
                     حسب منشورات صفحة فيسبوك
                   </span>
                 </span>
@@ -128,7 +125,7 @@ export function SiteFooter() {
                   href={facebookUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="transition hover:text-white"
+                  className="inline-flex min-h-11 items-center transition hover:text-white"
                 >
                   صفحة مسلم على فيسبوك
                 </a>
@@ -136,7 +133,7 @@ export function SiteFooter() {
             </ul>
             <Link
               href="/about#branches"
-              className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-brand-300 transition hover:text-white"
+              className="mt-2 inline-flex min-h-11 min-w-11 items-center gap-1.5 text-sm font-bold text-brand-200 transition hover:text-white"
             >
               أرقام الفروع
             </Link>
@@ -144,10 +141,10 @@ export function SiteFooter() {
 
           <div>
             <h2 className="text-sm font-black text-white">معلومات الطلب</h2>
-            <ul className="mt-4 space-y-4 text-sm text-white/65">
+            <ul className="mt-4 space-y-3 text-base leading-7 text-white/80">
               <li className="flex items-start gap-2">
                 <MapPin
-                  className="mt-0.5 size-4 shrink-0 text-flame"
+                  className="mt-1 size-4 shrink-0 text-flame"
                   aria-hidden="true"
                 />
                 <span>
@@ -156,13 +153,11 @@ export function SiteFooter() {
                 </span>
               </li>
               <li>الأسعار بالجنيه المصري.</li>
-              <li>
-                طلبك يبدأ التحضير بعد تسجيل الدخول وتأكيد الطلب.
-              </li>
+              <li>طلبك يبدأ التحضير بعد تسجيل الدخول وتأكيد الطلب.</li>
               <li>
                 <Link
                   href="/about#contact"
-                  className="transition hover:text-white"
+                  className="inline-flex min-h-11 items-center transition hover:text-white"
                 >
                   بيانات الفرع والفروع
                 </Link>
@@ -171,7 +166,7 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-sm text-white/75 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} مطعم مسلم. جميع الحقوق محفوظة.</p>
           <p>الدفع كاش عند الاستلام من الفرع أو عند التوصيل.</p>
         </div>

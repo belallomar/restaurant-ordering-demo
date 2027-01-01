@@ -21,6 +21,7 @@ export const metadata: Metadata = {
     "اطلب أونلاين من منيو مطعم مسلم: برجر، دجاج، لحوم، سي فود، وجبات أطفال وحلويات. تجربة طلب عربية بسيطة والدفع كاش عند الاستلام أو التوصيل.",
   applicationName: "مسلم",
   keywords: ["مطعم مسلم", "برجر", "دجاج", "سي فود", "طلب أونلاين", "منيو"],
+  manifest: "/manifest.webmanifest",
   openGraph: {
     title: "مسلم | منيو وطلب أونلاين",
     description:
@@ -43,7 +44,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f26522",
+  themeColor: "#052e1f",
   colorScheme: "light",
 };
 
@@ -52,7 +53,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ar" dir="rtl">
-      <body className="min-h-dvh bg-cream">
+      <body className="min-h-dvh bg-bg text-fg">
         <CartProvider>{children}</CartProvider>
       </body>
     </html>

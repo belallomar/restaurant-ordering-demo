@@ -32,7 +32,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       footer={
         <p>
           بتواجه مشكلة في الدخول؟{" "}
-          <Link href="/about" className="font-black text-brand-700 hover:underline">
+          <Link href="/about" className="inline-flex min-h-11 items-center font-black text-brand-700 underline-offset-4 hover:underline">
             تواصل معنا
           </Link>
         </p>

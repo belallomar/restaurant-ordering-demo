@@ -4,6 +4,9 @@
 @theme {
   --font-sans: "Cairo Variable", "Cairo", ui-sans-serif, system-ui, sans-serif;
 
+  /* ------------------------------------------------------------------
+     Brand palette — preserved from the existing Mouslim identity.
+     ------------------------------------------------------------------ */
   --color-cream: #fff8ec;
   --color-ink: #14231a;
   --color-flame: #ffb703;
@@ -31,19 +34,68 @@
   --color-forest-800: #0d3f2b;
   --color-forest-900: #0a3323;
   --color-forest-950: #052e1f;
+
+  /* ------------------------------------------------------------------
+     Semantic tokens — light-first brand surface. See DESIGN.md.
+     Contrast pairs are verified in DESIGN.md (4.5:1 body, 3:1 large/UI).
+     ------------------------------------------------------------------ */
+  --color-bg: #fff8ec;
+  --color-surface: #ffffff;
+  --color-surface-muted: #fff4e8;
+  --color-fg: #052e1f;
+  --color-fg-muted: #44584f;
+  --color-accent: #b33c0c;
+  --color-accent-strong: #8f3010;
+  --color-on-accent: #ffffff;
+  --color-focus: #8f3010;
+
+  /* ------------------------------------------------------------------
+     Modular type scale (clamp) — tuned for Arabic at 390 → 1440 px.
+     ------------------------------------------------------------------ */
+  --text-display: clamp(2.75rem, 2.1rem + 3.4vw, 4.5rem);
+  --text-display--line-height: 1.08;
+  --text-h1: clamp(2.1rem, 1.7rem + 2.1vw, 3.35rem);
+  --text-h1--line-height: 1.14;
+  --text-h2: clamp(1.65rem, 1.4rem + 1.15vw, 2.35rem);
+  --text-h2--line-height: 1.22;
+  --text-h3: clamp(1.2rem, 1.1rem + 0.45vw, 1.5rem);
+  --text-h3--line-height: 1.35;
+  --text-lead: clamp(1rem, 0.96rem + 0.3vw, 1.175rem);
+  --text-lead--line-height: 1.85;
+
+  /* Motion — feedback 150–250 ms, transitions 250–500 ms, ease-out entry. */
+  --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Shared layout metrics. */
+  --header-height: 4.75rem;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    color-scheme: light;
   }
 
   body {
-    background: var(--color-cream);
-    color: var(--color-forest-950);
+    background: var(--color-bg);
+    color: var(--color-fg);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   ::selection {
@@ -51,8 +103,18 @@
     color: var(--color-forest-950);
   }
 
+  /* Visible 3px focus ring on every interactive control (3:1+ contrast
+     against the cream/white surfaces). Dark sections override the colour
+     below with a light brand tint. */
   :focus-visible {
+    outline: 3px solid var(--color-focus);
     outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 }
 
@@ -61,19 +123,7 @@
     width: 100%;
     max-width: 80rem;
     margin-inline: auto;
-    padding-inline: 1rem;
-  }
-
-  @media (min-width: 640px) {
-    .container-page {
-      padding-inline: 1.5rem;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .container-page {
-      padding-inline: 2rem;
-    }
+    padding-inline: clamp(1rem, 2.5vw, 2rem);
   }
 
   .brand-pattern {
@@ -130,16 +180,24 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+/* Long-form body copy stays within a readable measure (60–75 chars). */
+@utility measure {
+  max-width: 65ch;
+}
 
+/* Light focus ring on dark forest / gradient surfaces. Unlayered so it
+   beats the utility classes applied to individual controls. */
+:is(.bg-forest-950, .bg-forest-900, .bg-gradient-to-br) :focus-visible {
+  outline-color: var(--color-brand-200);
+}
+
+@media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
